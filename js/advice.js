@@ -196,26 +196,47 @@ function armorDigivolveAllowed(myCard, armorCard){
   return !!myCard.isPartner && myCard.lvl==='R' && !!armorCard.isPartner;
 }
 
-function digivolveOptions(myCard, myDp, hand){
-  const order = {R:0,C:1,U:2,A:0};
+// Digivolve rules, from the decompiled KAW_checkDigivolveTarget. Level codes in the game are
+// R=0, A(rmor)=1, C=2, U=3. Which cards can be digivolved INTO, by what was played:
+//   normal   no option card: not from Armor; same specialty; exactly one level up (R->C, C->U); DP >= cost
+//   speed    Speed-Digivolve: as normal but no DP -- and not while the Digimon is stat-penalised
+//   special  Special Digivolve: one level up, ANY specialty, with +20 DP added
+//   warp     Warp Digivolve: a Rookie straight to an Ultimate (same specialty, DP >= cost)
+//   mutant   Mutant Digivolve: the SAME level, any specialty, DP >= cost
+//   download Download Digivolve: any Digimon card at all
+//   armorcrash ArmorCrash Digivolve: an Armor Digimon to C or U (same specialty, DP >= cost)
+const LVL_CODE = {R:0, A:1, C:2, U:3};
+function digivolveTargets(mode, active, dp, hand, opts){
+  opts = opts || {};
+  const L = LVL_CODE[active.lvl], step = (L===0 ? 1 : L) + 1;
   return hand.filter(c=>{
     if(c.type!=='digimon') return false;
-    if(c.sp !== myCard.sp) return false;
-    if(c.lvl==='A') return armorDigivolveAllowed(myCard, c);
-    return (order[c.lvl] === order[myCard.lvl]+1) && (myDp>=c.dp);
+    const cl = LVL_CODE[c.lvl], same = c.sp===active.sp, cost = c.dp||0;
+    switch(mode){
+      case 'normal':     return L!==1 && same && cl===step && dp>=cost;
+      case 'speed':      return L!==1 && !opts.penalized && same && cl===step;
+      case 'special':    return L!==1 && cl===step && dp+20>=cost;
+      case 'warp':       return L===0 && same && cl===3 && dp>=cost;
+      case 'mutant':     return cl===L && dp>=cost;
+      case 'download':   return true;
+      case 'armorcrash': return L===1 && cl>=2 && same && dp>=cost;
+    }
+    return false;
   });
 }
 
-// Speed Digivolve: same specialty/level-step requirement as a normal digivolve,
-// but ignores the DP cost entirely.
-function speedDigivolveOptions(myCard, hand){
-  const order = {R:0,C:1,U:2,A:0};
-  return hand.filter(c=>{
-    if(c.type!=='digimon') return false;
-    if(c.sp !== myCard.sp) return false;
-    if(c.lvl==='A') return armorDigivolveAllowed(myCard, c);
-    return order[c.lvl] === order[myCard.lvl]+1;
-  });
+// The planner's two entry points: a normal digivolve (plus the Armor Digivolve a Rookie Partner
+// can do) and a Speed-Digivolve. The other option cards are in digivolveTargets() but are not
+// wired into the DP planner yet.
+function digivolveOptions(myCard, myDp, hand){
+  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && c.sp===myCard.sp && armorDigivolveAllowed(myCard, c));
+  return digivolveTargets('normal', myCard, myDp, hand).concat(armor);
+}
+// Speed Digivolve: same specialty/level-step requirement as a normal digivolve, but ignores the DP cost.
+// Pass {penalized:true} for a Digimon that entered at half / quarter power -- the game refuses it then.
+function speedDigivolveOptions(myCard, hand, opts){
+  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && c.sp===myCard.sp && armorDigivolveAllowed(myCard, c));
+  return digivolveTargets('speed', myCard, 0, hand, opts).concat(armor);
 }
 function hasSpeedDigivolveCard(hand){
   return hand.some(c=> /disregard DP when digivolving/i.test(effectText(c)) || /^Speed-?\s*digivolve$/i.test((c.name||'').trim()));
