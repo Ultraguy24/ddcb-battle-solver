@@ -1,229 +1,221 @@
-// bout.js -- BOUT ENGINE: resolves one O/T/X exchange (support effects, order, damage, KOs).
+// bout.js -- BOUT ENGINE: resolves one O/T/X exchange.
 // (Classic script: shares one global scope with the other js/*.js files; see index.html for load order.)
-
-// ======================= BOUT ENGINE =======================
-// Own-attack modifiers run in tag order on a running value; effects aimed at the other
-// player's attack are a second pass. Order matches the original solver: my aimed effects
-// hit the opponent's number BEFORE their own boosts apply, theirs hit mine AFTER.
-function applyOwnMods(tags, atk, v){
-  tags.forEach(t=>{
-    switch(t.type){
-      case 'boostOwnAttack': v += t.amount; break;
-      case 'boostOwnAttackSpecific': if(t.attack===atk) v += t.amount; break;
-      case 'doubleOwnAttack': if(t.attack===atk) v *= 2; break;
-      case 'multiplyOwnAttack': if(!t.attack || t.attack===atk) v *= t.mult; break;
-      case 'setOwnAttack': v = t.value; break;
-      case 'zeroOwnAttack': if(t.attack===atk) v = 0; break;
-    }
-  });
-  return v;
-}
-function applyAimedMods(tags, victimAtk, v){
-  tags.forEach(t=>{
-    const hit = !t.attack || t.attack===victimAtk;
-    switch(t.type){
-      case 'zeroOppAttack': if(hit) v = 0; break;
-      case 'setOppAttack': if(hit) v = t.value; break;
-      case 'capOppAttack': if(hit) v = Math.min(v, t.value); break;
-      case 'lowerOppAttack': if(hit) v = Math.max(0, v - t.amount); break;
-      case 'scaleOppAttack': v *= t.mult; break;
-    }
-  });
-  return v;
-}
-
-// One bout, resolved the way the game plays it:
-//  1. Conditional support effects are checked against the cards/HP/attacks as chosen.
-//  2. Voids / jamming, forced attacks and specialty changes are applied.
-//  3. Support effects that change HP (heal, halve, "HP becomes", HP swap) land BEFORE
-//     the attacks, so a heal can lift a Digimon out of KO range and a halving can drop
-//     it into it (support effects resolve before the bout begins -- confirmed by play).
-//  4. The first attacker strikes; if that KOs the other Digimon it never gets to attack.
-//     Eat-up HP heals and Crash's "HP becomes 10" happen as part of the attacker's own
-//     strike, so Crash leaves the attacker on 10 HP for whatever hits it next.
+//
+// This is a port of the game's own battle resolution, taken from the decompilation
+// (dcb_decomp: src/kawseg/cpu/kaw_battle_sim.c -- KAW_resolveBattle, KAW_runSupportEffect,
+// KAW_applySupportAction, KAW_applyCrossEffect, KAW_calcSupportValue).  What the game does:
+//
+//  1. Both players' attack numbers start as the Digimon's printed O / T / X.
+//  2. Effects run in SPEED order, fast to slow (speed 3, then 2, then 1).  Within one speed:
+//     option-card support (turn player first), Digimon-card support (turn player first),
+//     then X-button "cross" effects (turn player first).
+//       - A support card's conditions are all checked when ITS effect runs, against the state
+//         at that moment (earlier effects may already have changed HP / specialty / attacks).
+//       - Cross effects (xt) only fire if the owner's CURRENT attack choice is X.
+//       - Cross-effect speeds are fixed by the game: Jamming 3; 1st Attack and Eat-up HP 2;
+//         everything else (O/T/X to 0, counters, Crash, "foe x3") 1 -- so those always
+//         see the final, fully boosted numbers.
+//       - Support-card speed is the arrow on the card (blue 3 .. red 1).  It is not in
+//         cards.json yet, so a card's optional `speed` field is used and 2 is assumed.
+//  3. Order: the turn player strikes first unless the other player has 1st Attack (both
+//     having it cancels).  "Counterattack (Attack Second)" -- ONE effect, also printed as
+//     "attack second" -- moves its owner to second place, zeroes the first attacker's damage
+//     and hits the first attacker with their OWN damage figure.  Both players having it zeroes
+//     all damage.  A counter does not need the matching button unless the card says so.
+//  4. First attacker strikes; a KO ends the bout.  Crash: the attacker's damage becomes its
+//     current HP (NOT boosted) and its HP becomes 10 (against a counter the HP is reflected
+//     instead).  Eat-up HP heals the damage dealt, capped by the HP the victim had left.
+//  5. Numbers are capped at 9990; subtraction floors at 0; halving rounds down to a multiple
+//     of 10 with a minimum of 10.
+//
 // Returns damage as executed, KO flags and the HP each side ends the bout on.
-// Who strikes first in a bout. Returns true (me), false (opponent) or null (undecidable
-// because it is not known who the turn player is).
-//   me / opp = { first: has "1st Attack" this bout, second: has "Attack second" this bout }
-// Default: the turn player attacks first. Rules (the ones marked * are an assumption by
-// symmetry, not yet confirmed in game -- change them HERE only):
-//   - the non-turn player steals the first strike with "1st Attack", UNLESS the turn player
-//     also has "1st Attack" (official: having it yourself voids a foe's steal attempt)
-//   - * the turn player gives up the first strike with "Attack second", UNLESS the non-turn
-//     player also has "Attack second" (mirror of the rule above) -- then the default stands
-function resolveBoutOrder(iAmTurnPlayer, me, opp){
-  if(iAmTurnPlayer===undefined || iAmTurnPlayer===null){
-    // turn player unknown: each of these makes me / the opponent first whichever seat they are in
-    const meUp  = (me.first  && !opp.first) || (opp.second && !me.second);
-    const oppUp = (opp.first && !me.first)  || (me.second  && !opp.second);
-    return meUp && !oppUp ? true : (oppUp && !meUp ? false : null);
-  }
-  const T = iAmTurnPlayer ? me : opp, N = iAmTurnPlayer ? opp : me;
-  const nonTurnFirst = (N.first && !T.first) || (T.second && !N.second);
-  return iAmTurnPlayer ? !nonTurnFirst : nonTurnFirst;
+
+const STAT_CAP = 9990;
+const ATK_KEYS = ['o','t','x'];
+const ATK_IDX = {o:0, t:1, x:2};
+const DEFAULT_SUPPORT_SPEED = 2;
+// Decomp: "Opponent's attack changes" (Disrupt Ray) also rewrites the attack choice the foe's
+// cross effect keys on.  The solver was built on a play observation that it does NOT.
+// Kept as observed; flip to true to follow the decompiled code instead.
+const REDIRECT_UPDATES_CHOICE = false;
+
+const capAdd = (a,b)=>Math.min(STAT_CAP, a+b);
+const capSub = (a,b)=>Math.max(0, a-b);
+const capMul = (a,b)=>Math.min(STAT_CAP, a*b);
+// KAW_calcSupportValue op 3: a/b, minimum 10, truncated to a multiple of 10; 0 stays 0.
+function gameDiv(a,b){ if(!a || !b) return 0; let r = Math.floor(a/b); if(r<10) r = 10; return Math.floor(r/10)*10; }
+function scaleValue(v, mult){ return mult<1 ? gameDiv(v, Math.round(1/mult)) : capMul(v, mult); }
+
+// The X-button ability of a card, with the speed the game gives it.
+function crossEffectOf(card){
+  const xt = (card.xt||'').trim();
+  if(isFirstStrikeXTag(xt)) return {kind:'first', speed:2};
+  const neg = parseNegateTag(xt);    if(neg) return {kind:'negate',  slot:ATK_IDX[neg.toLowerCase()], speed:1};
+  const ctr = parseCounterTag(xt);   if(ctr) return {kind:'counter', slot:ATK_IDX[ctr.toLowerCase()], speed:1};
+  if(isCrashXTag(xt))                return {kind:'crash', speed:1};
+  if(isEatUpHpXTag(xt))              return {kind:'eat', speed:2};
+  if(xtGrantsJamming(xt))            return {kind:'jam', speed:3};
+  const fm = parseFoeMultiplier(xt); if(fm) return {kind:'foeMult', spec:fm.spec, mult:fm.mult, speed:1};
+  return null;
 }
+
+function boutValueForMe(r){ return (r.koOpp?1e6:0) - (r.koMe?1e6:0) + (r.myDmg - r.oppDmg); }
 
 function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, iAmTurnPlayer){
-  mySupportTags = mySupportTags||[]; oppSupportTags = oppSupportTags||[]; hiddenBuffer = hiddenBuffer||0;
-  const origA = a, origB = b, myHp0 = myHp, oppHp0 = oppHp;
-
-  // 1. conditions
-  const myX  = {own:myCard,  foe:oppCard, ownHp:myHp0,  foeHp:oppHp0, ownAtk:origA, foeAtk:origB};
-  const oppX = {own:oppCard, foe:myCard,  ownHp:oppHp0, foeHp:myHp0,  ownAtk:origB, foeAtk:origA};
-  let myT  = mySupportTags.filter(t=>tagActive(t, myX));
-  let oppT = oppSupportTags.filter(t=>tagActive(t, oppX));
-
-  // 2a. voids -- "support effect" voids Digimon-card supports only, "support and option" voids both
-  const myVoid = myT.filter(t=>t.type==='voidOppSupport'), oppVoid = oppT.filter(t=>t.type==='voidOppSupport');
-  if(oppVoid.length) myT  = oppVoid.some(v=>v.options) ? [] : myT.filter(t=>t.fromOption);
-  if(myVoid.length)  oppT = myVoid.some(v=>v.options)  ? [] : oppT.filter(t=>t.fromOption);
-  // Jamming: "Opponent's Support Effect is Voided. Can't Void Option Effect." Only triggers
-  // when its owner presses Cross, like every other xt ability.
-  if(a==='x' && xtGrantsJamming(myCard.xt))  oppT = oppT.filter(t=>t.fromOption);
-  if(b==='x' && xtGrantsJamming(oppCard.xt)) myT  = myT.filter(t=>t.fromOption);
-
-  // 2b. forced / locked attacks
-  myT.concat(oppT).forEach(t=>{ if(t.type==='forceBothAttack'){ a = t.attack; b = t.attack; } });
-  myT.forEach(t=>{  if(t.type==='forceOppAttack') b = t.attack; if(t.type==='lockOwnAttack') a = t.attack; });
-  oppT.forEach(t=>{ if(t.type==='forceOppAttack') a = t.attack; if(t.type==='lockOwnAttack') b = t.attack; });
-
-  // 2c. specialty changes (feed the "<Specialty> foe x3" Cross bonuses)
-  let mySp = myCard.sp, oppSp = oppCard.sp;
-  [[myT,true],[oppT,false]].forEach(([tags, mine])=>{
-    tags.forEach(t=>{
-      if(t.type==='setOwnSpec'){ if(mine) mySp = t.spec; else oppSp = t.spec; }
-      else if(t.type==='setOppSpec'){ if(mine) oppSp = t.spec; else mySp = t.spec; }
-      else if(t.type==='setBothSpec'){ mySp = t.spec; oppSp = t.spec; }
-      else if(t.type==='swapSpec'){ const tmp = mySp; mySp = oppSp; oppSp = tmp; }
-      else if(t.type==='copyOwnSpecToOpp'){ if(mine) oppSp = mySp; else mySp = oppSp; }
-    });
-  });
-  const myE  = mySp===myCard.sp   ? myCard  : Object.assign({}, myCard,  {sp:mySp});
-  const oppE = oppSp===oppCard.sp ? oppCard : Object.assign({}, oppCard, {sp:oppSp});
-
-  // 3. support effects that change HP, before any attack
-  let hpMe = myHp0, hpOpp = oppHp0, myHalve = false, oppHalve = false;
-  const hpNotes = [], ops = [];
-  [[myT,'me'],[oppT,'opp']].forEach(([tags, who])=>{
-    const foe = who==='me' ? 'opp' : 'me';
-    tags.forEach(t=>{
-      switch(t.type){
-        case 'swapHp':          ops.push({k:0}); break;
-        case 'setSelfHp':       ops.push({k:1, who, v:t.amount}); break;
-        case 'setOppHp':        ops.push({k:1, who:foe, v:t.amount}); break;
-        case 'copyOppHpToSelf': ops.push({k:2, to:who, from:foe}); break;
-        case 'copySelfHpToOpp': ops.push({k:2, to:foe, from:who}); break;
-        case 'halveSelfHp':     ops.push({k:3, who, f:0.5}); break;
-        case 'halveOppHp':      ops.push({k:3, who:foe, f:0.5}); break;
-        case 'doubleOppHp':     ops.push({k:3, who:foe, f:2}); break;
-        case 'healSelf':        ops.push({k:4, who, v:t.amount}); break;
-        case 'healOpp':         ops.push({k:4, who:foe, v:t.amount}); break;
-      }
-    });
-  });
-  const who2 = w=>w==='me' ? 'your' : "opponent's";
-  ops.filter(o=>o.k===0).forEach(()=>{ const t = hpMe; hpMe = hpOpp; hpOpp = t; hpNotes.push('HP was swapped'); });
-  ops.filter(o=>o.k===1).forEach(o=>{ if(o.who==='me') hpMe = o.v; else hpOpp = o.v; hpNotes.push(`${who2(o.who)} HP became ${o.v}`); });
-  ops.filter(o=>o.k===2).forEach(o=>{ const v = o.from==='me' ? hpMe : hpOpp; if(o.to==='me') hpMe = v; else hpOpp = v; hpNotes.push(`${who2(o.to)} HP became ${v}`); });
-  ops.filter(o=>o.k===3).forEach(o=>{
-    if(o.who==='me'){ hpMe = Math.floor(hpMe*o.f); if(o.f<1) myHalve = true; } else { hpOpp = Math.floor(hpOpp*o.f); if(o.f<1) oppHalve = true; }
-    hpNotes.push(`${who2(o.who)} HP ${o.f<1 ? 'was halved' : 'was doubled'}`);
-  });
-  let myHealAmt = 0, oppHealAmt = 0;
-  ops.filter(o=>o.k===4).forEach(o=>{
-    if(o.who==='me'){ hpMe += o.v; myHealAmt += o.v; hpNotes.push(`you recovered ${o.v} HP`); }
-    else { hpOpp += o.v; oppHealAmt += o.v; hpNotes.push(`opponent recovered ${o.v} HP`); }
-  });
-
-  // 4. attack numbers
-  let bothBoost = 0, zeroBoth = false;
-  myT.concat(oppT).forEach(t=>{ if(t.type==='boostBothAttack') bothBoost += t.amount; if(t.type==='zeroBothAttack') zeroBoth = true; });
-
-  // Value-only redirects (e.g. Disrupt Ray): change which damage NUMBER is used without
-  // changing which attack was actually "pressed" -- own-attack-triggered abilities
-  // (negation, foe multipliers, first strike) still key off a/b as-is.
-  let aVal = a, bVal = b;
-  myT.forEach(t=>{  if(t.type==='redirectOtherAttackValue') bVal = t.map[b]; });
-  oppT.forEach(t=>{ if(t.type==='redirectOtherAttackValue') aVal = t.map[a]; });
-
-  // Counter Attack: "If Opponent uses [X] Attack, it will miss. Then you counter with
-  // opponent's [X] attack power." Only live when its owner presses Cross (hence these
-  // cards print X:0 -- that's the whiff fallback when the opponent doesn't pick the match).
-  const myCounter = a==='x' ? parseCounterTag(myCard.xt) : null;
-  const oppCounter = b==='x' ? parseCounterTag(oppCard.xt) : null;
-  const myCountering = !!myCounter && myCounter.toLowerCase()===b;
-  const oppCountering = !!oppCounter && oppCounter.toLowerCase()===a;
-
-  // HP-based attacks use the attacker's HP at the moment it strikes: Crash ("Attack Power
-  // becomes same as HP. HP becomes 10."), "attack power is same as HP", Mega Hand.
-  const myCrashing = a==='x' && isCrashXTag(myCard.xt);
-  const oppCrashing = b==='x' && isCrashXTag(oppCard.xt);
-  const myHpTag  = myT.find(t=>t.type==='ownAttackEqualsHp' && (!t.attack || t.attack===a));
-  const oppHpTag = oppT.find(t=>t.type==='ownAttackEqualsHp' && (!t.attack || t.attack===b));
-  const myHpBased = !myCountering && (myCrashing || !!myHpTag);
-  const oppHpBased = !oppCountering && (oppCrashing || !!oppHpTag);
-  const myEatUp  = (a==='x' && isEatUpHpXTag(myCard.xt))  || myT.some(t=>t.type==='eatUpHp');
-  const oppEatUp = (b==='x' && isEatUpHpXTag(oppCard.xt)) || oppT.some(t=>t.type==='eatUpHp');
-
-  const baseMy  = myCountering  ? baseVal(oppE, b) : effectiveDamage(myE,  a, oppE, aVal);
-  const baseOpp = oppCountering ? baseVal(myE,  a) : effectiveDamage(oppE, b, myE,  bVal);
-
-  // Final zeroes: a counter makes the matching attack miss, "O/T/X to 0" negation, Shogun's Order
-  let myNeg = false, oppNeg = false;
-  if(a==='x'){ const neg = parseNegateTag(myCard.xt);  if(neg && neg.toLowerCase()===b) oppNeg = true; }
-  if(b==='x'){ const neg = parseNegateTag(oppCard.xt); if(neg && neg.toLowerCase()===a) myNeg = true; }
-  const oppFinalZero = zeroBoth || myCountering || oppNeg;
-  const myFinalZero  = zeroBoth || oppCountering || myNeg;
-  const fin = v=>Math.max(0, Math.round(v));
-  const myDmgFor  = base=> myFinalZero  ? 0 : fin(applyAimedMods(oppT, a, applyOwnMods(myT,  a, base + bothBoost)));
-  // hiddenBuffer (padding for an unseen opponent support card) is added here, AFTER the
-  // negation check, so a negated / countered attack stays at 0 instead of leaking the buffer.
-  const oppDmgFor = base=> oppFinalZero ? 0 : fin(applyOwnMods(oppT, b, applyAimedMods(myT, b, base + bothBoost))) + hiddenBuffer;
-
-  // Order of attack -- see resolveBoutOrder() above computeCell().
-  const myGoesFirst = resolveBoutOrder(iAmTurnPlayer,
-    { first: activeGrantsFirstStrike(myCard, a)   || myT.some(t=>t.type==='firstStrike'),
-      second: myT.some(t=>t.type==='attackSecond') },
-    { first: activeGrantsFirstStrike(oppCard, b)  || oppT.some(t=>t.type==='firstStrike'),
-      second: oppT.some(t=>t.type==='attackSecond') });
-
-  // 5. the exchange
-  const hp = {me:hpMe, opp:hpOpp};
-  let dealtMe = 0, dealtOpp = 0, lifeMe = 0, lifeOpp = 0, crashMe = null, crashOpp = null;
-  function afterStrike(att, dmg){
-    const me = att==='me';
-    if(me ? myEatUp : oppEatUp){ hp[att] += dmg; if(me) lifeMe += dmg; else lifeOpp += dmg; }
-    if(me ? myCrashing : oppCrashing){ hp[att] = 10; if(me) crashMe = 10; else crashOpp = 10; }
-    else if((me ? myHpTag : oppHpTag) && (me ? myHpTag : oppHpTag).thenHalve){ hp[att] = Math.floor(hp[att]/2); }
+  if(iAmTurnPlayer===undefined || iAmTurnPlayer===null){
+    // Turn player unknown: assume the seating that is worse for me.
+    const r1 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, true);
+    const r2 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, false);
+    return boutValueForMe(r1) <= boutValueForMe(r2) ? r1 : r2;
   }
-  function strike(att, hpAtStrike){
-    const me = att==='me';
-    const base = (me ? myHpBased : oppHpBased) ? hpAtStrike : (me ? baseMy : baseOpp);
-    let dmg = me ? myDmgFor(base) : oppDmgFor(base);
-    if(me){ hp.opp = Math.max(0, hp.opp - dmg); dealtMe = dmg; } else { hp.me = Math.max(0, hp.me - dmg); dealtOpp = dmg; }
-    afterStrike(att, dmg);
+  hiddenBuffer = hiddenBuffer || 0;
+  const cards = [myCard, oppCard];                       // side 0 = me, side 1 = opponent
+  const tagLists = [mySupportTags||[], oppSupportTags||[]];
+  const S = {
+    hp:  [myHp, oppHp],
+    dmg: [[myCard.o, myCard.t, myCard.x], [oppCard.o, oppCard.t, oppCard.x]],
+    used: [ATK_IDX[a], ATK_IDX[b]], choice: [ATK_IDX[a], ATK_IDX[b]],
+    spec: [myCard.sp, oppCard.sp],
+    voided: [0,0],                                       // bit0: Digimon-card support voided, bit1: option support voided
+    first: [false,false], counter: [false,false], crash: [false,false], eat: [false,false],
+    noBuf: [false,false]                                 // attack was explicitly zeroed: the hidden-support padding must not apply
+  };
+  const tagsUsed = [[],[]], heal = [0,0], halved = [false,false], hpNotes = [];
+  const who = s=> s===0 ? 'your' : "opponent's";
+  const withSpec = s=> S.spec[s]===cards[s].sp ? cards[s] : Object.assign({}, cards[s], {sp:S.spec[s]});
+  const condCtx = s=> ({own:withSpec(s), foe:withSpec(1-s), ownHp:S.hp[s], foeHp:S.hp[1-s],
+                        ownAtk:ATK_KEYS[S.used[s]], foeAtk:ATK_KEYS[S.used[1-s]]});
+  const slotsOf = atk=> atk ? [ATK_IDX[atk]] : [0,1,2];
+  const setHp = (s, v)=>{ S.hp[s] = Math.max(0, Math.min(STAT_CAP, v)); };
+
+  function applyTag(s, t){
+    const o = 1-s, slots = slotsOf(t.attack);
+    switch(t.type){
+      // --- specialty
+      case 'setOwnSpec':  S.spec[s] = t.spec; break;
+      case 'setOppSpec':  S.spec[o] = t.spec; break;
+      case 'setBothSpec': S.spec[0] = S.spec[1] = t.spec; break;
+      case 'swapSpec':    { const x = S.spec[0]; S.spec[0] = S.spec[1]; S.spec[1] = x; break; }
+      case 'copyOwnSpecToOpp': S.spec[o] = S.spec[s]; break;
+      // --- HP
+      case 'swapHp':      { const x = S.hp[0]; S.hp[0] = S.hp[1]; S.hp[1] = x; hpNotes.push('HP was swapped'); break; }
+      case 'setSelfHp':   setHp(s, t.amount); hpNotes.push(`${who(s)} HP became ${S.hp[s]}`); break;
+      case 'setOppHp':    setHp(o, t.amount); hpNotes.push(`${who(o)} HP became ${S.hp[o]}`); break;
+      case 'copyOppHpToSelf': setHp(s, S.hp[o]); hpNotes.push(`${who(s)} HP became ${S.hp[s]}`); break;
+      case 'copySelfHpToOpp': setHp(o, S.hp[s]); hpNotes.push(`${who(o)} HP became ${S.hp[o]}`); break;
+      case 'halveSelfHp': setHp(s, gameDiv(S.hp[s], 2)); halved[s] = true; hpNotes.push(`${who(s)} HP was halved`); break;
+      case 'halveOppHp':  setHp(o, gameDiv(S.hp[o], 2)); halved[o] = true; hpNotes.push(`${who(o)} HP was halved`); break;
+      case 'doubleOppHp': setHp(o, capMul(S.hp[o], 2)); hpNotes.push(`${who(o)} HP was doubled`); break;
+      case 'healSelf': { const before = S.hp[s]; setHp(s, capAdd(S.hp[s], t.amount)); heal[s] += S.hp[s]-before; hpNotes.push(`${s===0?'you':'opponent'} recovered ${t.amount} HP`); break; }
+      case 'healOpp':  { const before = S.hp[o]; setHp(o, capAdd(S.hp[o], t.amount)); heal[o] += S.hp[o]-before; hpNotes.push(`${o===0?'you':'opponent'} recovered ${t.amount} HP`); break; }
+      // --- own attack numbers
+      case 'boostOwnAttack':         slots.forEach(k=>{ S.dmg[s][k] = t.amount>=0 ? capAdd(S.dmg[s][k], t.amount) : capSub(S.dmg[s][k], -t.amount); }); break;
+      case 'boostOwnAttackSpecific': S.dmg[s][ATK_IDX[t.attack]] = t.amount>=0 ? capAdd(S.dmg[s][ATK_IDX[t.attack]], t.amount) : capSub(S.dmg[s][ATK_IDX[t.attack]], -t.amount); break;
+      case 'doubleOwnAttack':        slots.forEach(k=>{ S.dmg[s][k] = capMul(S.dmg[s][k], 2); }); break;
+      case 'multiplyOwnAttack':      slots.forEach(k=>{ S.dmg[s][k] = scaleValue(S.dmg[s][k], t.mult); }); break;
+      case 'setOwnAttack':           [0,1,2].forEach(k=>{ S.dmg[s][k] = t.value; }); break;
+      case 'zeroOwnAttack':          slots.forEach(k=>{ S.dmg[s][k] = 0; }); S.noBuf[s] = true; break;
+      case 'ownAttackEqualsHp':      // evaluated NOW, from the HP at this point of the effect order (not at strike time)
+        slots.forEach(k=>{ S.dmg[s][k] = S.hp[s]; });
+        if(t.thenHalve){ setHp(s, gameDiv(S.hp[s], 2)); halved[s] = true; }
+        break;
+      // --- the other player's attack numbers
+      case 'zeroOppAttack':  slots.forEach(k=>{ S.dmg[o][k] = 0; }); S.noBuf[o] = true; break;
+      case 'setOppAttack':   slots.forEach(k=>{ S.dmg[o][k] = t.value; }); break;
+      case 'capOppAttack':   slots.forEach(k=>{ S.dmg[o][k] = Math.min(S.dmg[o][k], t.value); }); break;
+      case 'lowerOppAttack': slots.forEach(k=>{ S.dmg[o][k] = capSub(S.dmg[o][k], t.amount); }); break;
+      case 'scaleOppAttack': [0,1,2].forEach(k=>{ S.dmg[o][k] = scaleValue(S.dmg[o][k], t.mult); }); break;
+      // --- both
+      case 'boostBothAttack': [0,1].forEach(p=>[0,1,2].forEach(k=>{ S.dmg[p][k] = t.amount>=0 ? capAdd(S.dmg[p][k], t.amount) : capSub(S.dmg[p][k], -t.amount); })); break;
+      case 'zeroBothAttack':  [0,1].forEach(p=>{ S.dmg[p] = [0,0,0]; S.noBuf[p] = true; }); break;
+      // --- which attack is used
+      case 'forceOppAttack':  S.used[o] = S.choice[o] = ATK_IDX[t.attack]; break;
+      case 'lockOwnAttack':   S.used[s] = S.choice[s] = ATK_IDX[t.attack]; break;
+      case 'forceBothAttack': S.used[0] = S.choice[0] = S.used[1] = S.choice[1] = ATK_IDX[t.attack]; break;
+      case 'redirectOtherAttackValue': { S.used[o] = ATK_IDX[t.map[ATK_KEYS[S.used[o]]]]; if(REDIRECT_UPDATES_CHOICE) S.choice[o] = S.used[o]; break; }
+      // --- order / flags
+      case 'firstStrike':   S.first[s] = true; break;
+      case 'counterAttack': S.counter[s] = true; S.counter[o] = false; break;   // setting yours clears theirs (decomp case 52)
+      case 'eatUpHp':       S.eat[s] = true; break;
+      case 'voidOppSupport': S.voided[o] |= (t.options ? 3 : 1); break;
+    }
   }
-  if(myGoesFirst===null){
-    // Order unknown: both strikes land from the same starting HP.
-    const sm = hp.me, so = hp.opp;
-    const dm = myDmgFor(myHpBased ? sm : baseMy), dop = oppDmgFor(oppHpBased ? so : baseOpp);
-    hp.opp = Math.max(0, so - dm); hp.me = Math.max(0, sm - dop); dealtMe = dm; dealtOpp = dop;
-    afterStrike('me', dm); afterStrike('opp', dop);
-  } else {
-    const order = myGoesFirst ? ['me','opp'] : ['opp','me'];
-    strike(order[0], hp[order[0]]);
-    if(hp[order[1]] > 0) strike(order[1], hp[order[1]]);
+
+  function runSupport(s, tags, isOption){
+    if(S.voided[s] & (isOption ? 2 : 1)) return;           // voided by a faster effect
+    const ctx = condCtx(s);                                // conditions are read when the effect runs
+    tags.filter(t=> tagActive(t, ctx) && (!t.onFoeAttack || ctx.foeAtk===t.onFoeAttack))
+        .forEach(t=>{ applyTag(s, t); tagsUsed[s].push(t.type); });
   }
-  if(lifeMe) hpNotes.push(`you recovered ${lifeMe} HP (Eat-up HP)`);
-  if(lifeOpp) hpNotes.push(`opponent recovered ${lifeOpp} HP (Eat-up HP)`);
-  if(crashMe!=null) hpNotes.push(`your HP became ${crashMe} (Crash)`);
-  if(crashOpp!=null) hpNotes.push(`opponent's HP became ${crashOpp} (Crash)`);
+  function runCross(s){
+    const ce = crossEffectOf(cards[s]); if(!ce || S.choice[s] !== 2) return;
+    const o = 1-s;
+    switch(ce.kind){
+      case 'first':   S.first[s] = true; break;
+      case 'negate':  S.dmg[o][ce.slot] = 0; if(S.used[o]===ce.slot) S.noBuf[o] = true; break;
+      case 'counter': if(S.used[o]===ce.slot){ S.counter[s] = true; S.counter[o] = false; } break;
+      case 'crash':   S.crash[s] = true; break;
+      case 'eat':     S.eat[s] = true; break;
+      case 'jam':     S.voided[o] |= 1; break;
+      case 'foeMult': if(S.spec[o]===ce.spec) S.dmg[s][2] = capMul(S.dmg[s][2], ce.mult); break;
+    }
+  }
+
+  // ---- 2. effects, in game order
+  const T = iAmTurnPlayer ? 0 : 1;
+  const entries = [];
+  [0,1].forEach(s=>{
+    const tg = tagLists[s];
+    if(tg.length){
+      const isOption = tg.some(t=>t.fromOption);
+      const speed = Math.max(1, Math.min(3, tg.speed || DEFAULT_SUPPORT_SPEED));
+      entries.push({speed, k:(isOption?0:2) + (s===T?0:1), run:()=>runSupport(s, tg, isOption)});
+    }
+    const ce = crossEffectOf(cards[s]);
+    if(ce) entries.push({speed:ce.speed, k:4 + (s===T?0:1), run:()=>runCross(s)});
+  });
+  for(let sp=3; sp>=1; sp--) for(let k=0; k<6; k++) entries.filter(e=>e.speed===sp && e.k===k).forEach(e=>e.run());
+
+  // ---- 3. who strikes first (KAW_resolveBattle)
+  let att = T, def = 1-T;
+  if(S.first[def]){ if(!S.first[att]){ const x = att; att = def; def = x; } else { S.first[att] = S.first[def] = false; } }
+  if(S.counter[att]){
+    if(!S.counter[def]){ S.first[att] = false; const x = att; att = def; def = x; }
+    else { [0,1].forEach(p=>{ S.dmg[p] = [0,0,0]; S.noBuf[p] = true; }); }      // both counter: nobody hurts anybody
+  }
+  if(S.counter[def]){                                      // the counterer hits back with the figure that was aimed at it
+    S.dmg[def][S.used[def]] = S.dmg[att][S.used[att]]; S.noBuf[def] = true;
+    S.dmg[att] = [0,0,0]; S.noBuf[att] = true;
+  }
+
+  // ---- 4. the exchange
+  const hp = S.hp.slice();
+  const dealt = [0,0], gain = [0,0], crashHp = [null,null];
+  const dmgOf = s=> S.dmg[s][S.used[s]] + ((s===1 && hiddenBuffer && !S.noBuf[1] && !S.counter[1]) ? hiddenBuffer : 0);
+  if(S.crash[att]){
+    if(S.counter[def]) S.dmg[def][S.used[def]] = hp[att]; else S.dmg[att][2] = hp[att];
+    hp[att] = 10; crashHp[att] = 10;
+  }
+  const d1 = dmgOf(att); dealt[att] = d1;
+  if(S.eat[att]){ const g = Math.min(hp[def], d1); gain[att] += g; hp[att] = Math.min(STAT_CAP, hp[att] + g); }
+  hp[def] = Math.max(0, hp[def] - d1);
+  if(hp[def] > 0){
+    if(S.crash[def]){ if(!S.counter[def]) S.dmg[def][2] = hp[def]; if(S.dmg[def][2] !== 0){ hp[def] = 10; crashHp[def] = 10; } }
+    const d2 = dmgOf(def); dealt[def] = d2;
+    if(S.eat[def]){ const g = Math.min(hp[att], d2); gain[def] += g; hp[def] = Math.min(STAT_CAP, hp[def] + g); }
+    hp[att] = Math.max(0, hp[att] - d2);
+  }
+  if(gain[0]) hpNotes.push(`you recovered ${gain[0]} HP (Eat-up HP)`);
+  if(gain[1]) hpNotes.push(`opponent recovered ${gain[1]} HP (Eat-up HP)`);
+  if(crashHp[0]!=null) hpNotes.push(`your HP became ${crashHp[0]} (Crash)`);
+  if(crashHp[1]!=null) hpNotes.push(`opponent's HP became ${crashHp[1]} (Crash)`);
 
   return {
-    myDmg:dealtMe, oppDmg:dealtOpp, koOpp:hp.opp<=0, koMe:hp.me<=0, myAtk:a, oppAtk:b,
-    myTagsUsed:myT.map(t=>t.type), oppTagsUsed:oppT.map(t=>t.type),
-    myHpBefore:myHp0, oppHpBefore:oppHp0, myHpAfter:hp.me, oppHpAfter:hp.opp,
-    myHealAmt:myHealAmt+lifeMe, oppHealAmt:oppHealAmt+lifeOpp, myHalve, oppHalve, mySetHp:crashMe, oppSetHp:crashOpp, hpNotes
+    myDmg:dealt[0], oppDmg:dealt[1], koOpp:hp[1]<=0, koMe:hp[0]<=0, myAtk:ATK_KEYS[S.used[0]], oppAtk:ATK_KEYS[S.used[1]],
+    myTagsUsed:tagsUsed[0], oppTagsUsed:tagsUsed[1],
+    myHpBefore:myHp, oppHpBefore:oppHp, myHpAfter:hp[0], oppHpAfter:hp[1],
+    myHealAmt:heal[0]+gain[0], oppHealAmt:heal[1]+gain[1], myHalve:halved[0], oppHalve:halved[1],
+    mySetHp:crashHp[0], oppSetHp:crashHp[1], hpNotes
   };
 }
 
