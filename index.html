@@ -143,7 +143,7 @@
       <div class="assumptions">
         <b>index.html</b> — page structure only.<br>
         <b>style.css</b> — all visual styling.<br>
-        <b>app.js</b> — all game logic: the solver math, the phase-by-phase battle flow, and the card database tab.<br>
+        <b>js/</b> — all game logic, split into modules (bout.js is the battle engine, effects.js the support-text parser, ui-*.js the tabs).<br>
         <b>cards.json</b> — every card (Digimon + Option), as plain editable JSON. Edit it directly to correct data, add the cards still missing, or reorder entries to match your in-game card list — the app just reads whatever order is in the file.<br><br>
         <b>Important:</b> if you open <code>index.html</code> by double-clicking it, Chrome/Edge will block the <code>fetch('cards.json')</code> call due to local-file CORS rules, and you'll see a red error banner. Either use Firefox (which allows it), or run a tiny local server from this folder:
         <br><code>python3 -m http.server 8000</code> then open <code>http://localhost:8000/index.html</code>.
@@ -171,6 +171,19 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="js/state.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/bout.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/advice.js"></script>
+<script src="js/decks.js"></script>
+<script src="js/battlestate.js"></script>
+<script src="js/ui-battle.js"></script>
+<script src="js/ui-attack.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/ui-db.js"></script>
+<script src="js/ui-collection.js"></script>
+<script src="js/ui-decks.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
