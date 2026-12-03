@@ -50,15 +50,6 @@ function effectiveDamage(attacker, atkKey, defender, valueKey){
   return val;
 }
 
-// Only the X-button special effect ("1st attack") is a trait of the Digimon IN the battle
-// slot. Its note ("Attack first", "If own Attack is O, Attack first"...) is its SUPPORT
-// effect and only applies when the card is played from the hand as a support card, which
-// the support-tag path (parseEffectTags) already covers.
-function activeGrantsFirstStrike(card, atk){
-  if(!card) return false;
-  return atk==='x' && isFirstStrikeXTag(card.xt);
-}
-
 // ======================= SUPPORT-EFFECT PARSER =======================
 // Card effect text -> tags the solver understands. Text is parsed one SENTENCE at a
 // time, so an "If ..., " prefix only gates the effects in its own sentence ("If foe's
@@ -67,7 +58,7 @@ function activeGrantsFirstStrike(card, atk){
 // that sentence's effects instead of applying them as if the condition were met, and
 // anything combat-relevant that no rule recognises is listed in tags.unmodelled so the
 // UI can say "partly modeled" instead of silently scoring it as nothing.
-const LEVEL_RANK = {R:0, A:0, C:1, U:2}; // Armor ranks with Rookie -- same assumption as digivolveOptions()
+const LEVEL_RANK = {R:0, A:1, C:2, U:3}; // the game's own level codes (decomp: card attr & 0xF), used by "own level is lower" conditions
 const ATK_ALT = '(O|T|X|Circle|Triangle|Cross)(?![A-Za-z])';
 const SPEC_ALT = '(fire|water|nature|dark(?:ness)?|rare)(?![A-Za-z])';
 function rx(src, flags){ return new RegExp(src.replace(/\{A\}/g, ATK_ALT).replace(/\{SP\}/g, SPEC_ALT), flags||'i'); }
@@ -149,7 +140,12 @@ const EFFECT_RULES = [
   [rx(String.raw`{A} and {A} attack power (?:are|is|becomes?) 0`),   m=>[{type:'zeroOwnAttack', attack:wordToAtk(m[1])}, {type:'zeroOwnAttack', attack:wordToAtk(m[2])}]],
   // ---- turn order
   [rx(String.raw`attack first`),                                     ()=>[{type:'firstStrike'}]],
-  [rx(String.raw`attack second`),                                    ()=>[{type:'attackSecond'}]],
+  // "Counterattack (Attack Second)" is ONE game effect (decomp: support action 52). Cards print it as
+  // "O counter attack, attack second" (only against that button), "Counterattack. Attack second." or a
+  // bare conditional "attack second". See bout.js for what it does.
+  [rx(String.raw`{A} counter ?attack`),                              m=>[{type:'counterAttack', onFoeAttack:wordToAtk(m[1])}]],
+  [rx(String.raw`counter ?attack`),                                  ()=>[{type:'counterAttack'}]],
+  [rx(String.raw`attack second`),                                    ()=>[{type:'counterAttack'}]],
   // ---- both players' attack numbers
   [rx(String.raw`both players boost attack(?: power)? (?:by )?([+-]?\d+)`), m=>[{type:'boostBothAttack', amount:parseInt(m[1])}]],
   [rx(String.raw`(boost|lower) both players'? attack(?: power)? (?:by )?([+-]?)\s*(\d+)`), m=>[{type:'boostBothAttack', amount:(/lower/i.test(m[1])||m[2]==='-'?-1:1)*parseInt(m[3])}]],
@@ -229,10 +225,16 @@ function parseEffectBody(body){
 }
 
 const _effectParseCache = new Map();
-function parseEffectTags(text, card){
+// Several phrases of one card can describe the same counter effect ("O counter attack. Attack second.").
+function dedupeCounterTags(tags){
+  const ca = tags.filter(t=>t.type==='counterAttack'); if(ca.length < 2) return;
+  const keep = ca.find(t=>t.onFoeAttack) || ca[0];
+  const keepAll = ca.filter(t=>t.onFoeAttack ? true : t===keep && !ca.some(u=>u.onFoeAttack));
+  ca.forEach(t=>{ if(!keepAll.includes(t)) tags.splice(tags.indexOf(t), 1); });
+}
+function parseEffectTagsCached(text, fromOption){
   const tags = []; tags.unmodelled = [];
   if(!text) return tags;
-  const fromOption = !!(card && card.type==='option');
   const key = (fromOption?'o|':'d|')+text;
   const hit = _effectParseCache.get(key);
   if(hit) return hit;
@@ -245,6 +247,15 @@ function parseEffectTags(text, card){
     found.forEach(t=>{ if(cond) t.condition = cond; t.fromOption = fromOption; tags.push(t); });
     left.forEach(l=>tags.unmodelled.push(l));
   });
+  dedupeCounterTags(tags);
   _effectParseCache.set(key, tags);
   return tags;
+}
+// Returns a private copy carrying the card's support-effect speed (1 slow .. 3 fast; the arrow on
+// the card). Not in cards.json yet -- an optional `speed` field on a card is honoured.
+function parseEffectTags(text, card){
+  const shared = parseEffectTagsCached(text, !!(card && card.type==='option'));
+  const out = shared.slice(); out.unmodelled = shared.unmodelled;
+  out.speed = (card && card.speed) || DEFAULT_SUPPORT_SPEED;
+  return out;
 }
