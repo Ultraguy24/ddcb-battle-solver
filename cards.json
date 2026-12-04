@@ -473,7 +473,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Boost own O Attack power +300.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 28,
@@ -2156,7 +2156,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Both players use T.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 127,
@@ -2292,7 +2292,7 @@
     "xt": "T to 0",
     "xspeed": 1,
     "note": "Reduce own attack power -100. Recover own HP by +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 135,
@@ -3781,7 +3781,7 @@
     "type": "option",
     "name": "Attack Chip",
     "effect": "Boost own attack power +300.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 265,
@@ -3802,7 +3802,7 @@
     "type": "option",
     "name": "Attack Disk Circle",
     "effect": "Own Circle attack power is doubled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 268,
