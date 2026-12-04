@@ -558,7 +558,7 @@
     "xt": "water foe x3",
     "xspeed": 1,
     "note": "If opponent is water, own Attack power is doubled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 33,
@@ -1136,7 +1136,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Reduce opponent's O attack power to 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 67,
@@ -1646,7 +1646,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "If opponent's Specialty is darkness, lower opponent's attack power -200.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 97,
@@ -3620,7 +3620,7 @@
     "type": "option",
     "name": "Liquid Crystal",
     "effect": "If both players use the same attack, opponent's attack power becomes 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 242,
@@ -3634,7 +3634,7 @@
     "type": "option",
     "name": "Lucky Mushroom",
     "effect": "If both attacks are different, recover own HP by 500.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 244,
@@ -3753,7 +3753,7 @@
     "type": "option",
     "name": "Earth Charm",
     "effect": "Change own specialty to nature. Boost own attack power +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 261,
@@ -3816,7 +3816,7 @@
     "type": "option",
     "name": "Attack Disk X",
     "effect": "Own X attack power is doubled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 270,
