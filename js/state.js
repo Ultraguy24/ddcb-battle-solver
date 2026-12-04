@@ -43,8 +43,10 @@ async function loadStorage(){
   try{ const r2 = localStorage.getItem(STORAGE_PREFIX+'custom_cards'); if(r2) customCards = JSON.parse(r2); }catch(e){ customCards = []; }
   try{ const r3 = localStorage.getItem(STORAGE_PREFIX+'collection'); if(r3) COLLECTION = JSON.parse(r3); }catch(e){ COLLECTION = {}; }
   try{ const r4 = localStorage.getItem(STORAGE_PREFIX+'decks'); if(r4) DECKS = JSON.parse(r4); }catch(e){ DECKS = [null,null,null]; }
+  try{ const r5 = localStorage.getItem(STORAGE_PREFIX+'cpu_settings'); if(r5) Object.assign(CPU_SETTINGS, JSON.parse(r5)); }catch(e){}
   rebuildAllCards();
 }
+async function saveCpuSettings(){ try{ localStorage.setItem(STORAGE_PREFIX+'cpu_settings', JSON.stringify(CPU_SETTINGS)); }catch(e){ console.error('Save failed:', e); } }
 async function saveOverrides(){ try{ localStorage.setItem(STORAGE_PREFIX+'card_overrides', JSON.stringify(cardOverrides)); }catch(e){ console.error('Save failed:', e); } }
 async function saveCustomCards(){ try{ localStorage.setItem(STORAGE_PREFIX+'custom_cards', JSON.stringify(customCards)); }catch(e){ console.error('Save failed:', e); } }
 async function saveCollection(){ try{ localStorage.setItem(STORAGE_PREFIX+'collection', JSON.stringify(COLLECTION)); }catch(e){ console.error('Save failed:', e); } }
