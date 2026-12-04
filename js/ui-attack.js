@@ -1,14 +1,41 @@
 // ui-attack.js -- Battle tab rendering: the attack / support phase.
 // (Classic script: shares one global scope with the other js/*.js files; see index.html for load order.)
 
+// The CPU model switches the opponent weighting on while this phase renders; always switch it back off.
 function renderAttackPhase(el){
+  try{ renderAttackPhaseInner(el); } finally { applyCpuWeights(null); }
+}
+
+// Small box: the forecast plus the model's settings.
+function cpuBoxHtml(title, odds, extra){
+  const lab = {o:'Circle', t:'Triangle', x:'Cross'};
+  const sel = (key, v)=> `<option value="" ${v==null?'selected':''}>unknown (average)</option>` + [0,1,2].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('');
+  return `
+    <div class="cpu-box">
+      ${CPU_SETTINGS.enabled && odds ? `<b>${title}</b> ${['o','t','x'].map(a=>`${lab[a]} <b>${fmtPct(odds[a])}</b>`).join(' \u00B7 ')}${extra||''}` : '<b>CPU model off</b> \u2014 assuming the opponent picks whatever is worst for you.'}
+      <details style="margin-top:6px"><summary class="small-note" style="cursor:pointer">CPU model settings</summary>
+        <div class="check-row"><input type="checkbox" id="cpuEnabled" ${CPU_SETTINGS.enabled?'checked':''} onchange="App.setCpuSetting('enabled', this.checked)"><label for="cpuEnabled">Predict the CPU opponent with the game\u2019s own AI logic (turn off when playing a person)</label></div>
+        <div class="grid3" style="margin-top:6px">
+          <div><label>CPU ATTACK STYLE</label><select onchange="App.setCpuSetting('attackStyle', this.value)">${sel('attackStyle', CPU_SETTINGS.attackStyle)}</select></div>
+          <div><label>CPU SUPPORT STYLE</label><select onchange="App.setCpuSetting('supportStyle', this.value)">${sel('supportStyle', CPU_SETTINGS.supportStyle)}</select></div>
+        </div>
+        <div class="small-note" style="margin-top:4px">The styles are per-opponent values hidden in the game data. If you notice an opponent always takes the same kind of line, try each value and keep the one that predicts it. \u201Cunknown\u201D averages over all three.</div>
+      </details>
+    </div>`;
+}
+
+function renderAttackPhaseInner(el){
   if(!B.myActive || !B.oppActive){ el.innerHTML = '<div class="small-note">Missing active Digimon on one side — this phase should not be reachable yet.</div>'; return; }
   const iAmTurnPlayer = B.turnPlayer==='me';
+  const cpuPrior = cpuForecastNow();     // P(CPU attack), or null when the model is off
 
   if(B.atkStep==='pick'){
+    applyCpuWeights(cpuPrior);
     const grid = computeMatrix(B.myActive, B.oppActive, B.myHp, B.oppHp, [], 0, iAmTurnPlayer);
     const rec = maximin(grid);
-    App._lastAttackRec = {best:rec.best, worst:rec.bestVal, mean:Math.round(rec.bestMean), swing:rec.bestSwing, koMe:rec.bestKoMe, koOpp:rec.bestKoOpp, grid:gridBrief(grid)};
+    const koOddsOpp = cpuPrior ? ['o','t','x'].reduce((s,b)=>s + cpuPrior[b]*(grid[rec.best][b].koOpp?1:0), 0) : null;
+    const koOddsMe  = cpuPrior ? ['o','t','x'].reduce((s,b)=>s + cpuPrior[b]*(grid[rec.best][b].koMe?1:0), 0) : null;
+    App._lastAttackRec = {best:rec.best, worst:rec.bestVal, mean:Math.round(rec.bestMean), swing:rec.bestSwing, koMe:rec.bestKoMe, koOpp:rec.bestKoOpp, grid:gridBrief(grid), cpuForecast:cpuPrior ? {o:cpuPrior.o, t:cpuPrior.t, x:cpuPrior.x} : null, cpuSettings:{enabled:CPU_SETTINGS.enabled, attackStyle:CPU_SETTINGS.attackStyle, supportStyle:CPU_SETTINGS.supportStyle}};
     const labels = {o:'Circle',t:'Triangle',x:'Cross'};
     let matrixHtml = '<table class="matrix"><tr><th>You \u2193 / Foe \u2192</th><th>Circle</th><th>Triangle</th><th>Cross</th></tr>';
     ['o','t','x'].forEach(a=>{
@@ -26,8 +53,11 @@ function renderAttackPhase(el){
       <div class="small-note">${iAmTurnPlayer?'It is your turn — you attack first by default, unless the opponent\u2019s card steals it.':'It is the opponent\u2019s turn — they attack first by default, unless your card steals it.'}</div>
       <div class="rec">
         <div class="headline">Recommended: ${labels[rec.best]}</div>
-        <div class="reason">Worst-case net HP swing assuming they play optimally: <b>${fmtOutcome(rec.bestSwing, rec.bestKoMe, rec.bestKoOpp)}</b>. KOs count extra, more the closer either side is to 3.</div>
+        <div class="reason">${cpuPrior
+          ? `Expected score against the CPU\u2019s likely attacks: <b>${rec.bestMean>=0?'+':''}${Math.round(rec.bestMean)}</b> (KO them ${fmtPct(koOddsOpp)}, you ${fmtPct(koOddsMe)}); worst case among the attacks it can pick: <b>${fmtOutcome(rec.bestSwing, rec.bestKoMe, rec.bestKoOpp)}</b>.`
+          : `Worst-case net HP swing assuming they play optimally: <b>${fmtOutcome(rec.bestSwing, rec.bestKoMe, rec.bestKoOpp)}</b>.`} KOs count extra, more the closer either side is to 3.</div>
       </div>
+      ${cpuBoxHtml('CPU attack forecast:', cpuPrior)}
       ${matrixHtml}
       <label style="margin-top:14px">LOCK IN YOUR ATTACK</label>
       <select id="myAtkPick"><option value="o" ${rec.best==='o'?'selected':''}>Circle</option><option value="t" ${rec.best==='t'?'selected':''}>Triangle</option><option value="x" ${rec.best==='x'?'selected':''}>Cross</option></select>
@@ -59,11 +89,15 @@ function renderAttackPhase(el){
 
   if(B.atkStep==='myReactiveSupport'){
     const oppTags = B.oppSupportRevealed ? parseEffectTags(effectText(B.oppSupportRevealed), B.oppSupportRevealed) : [];
+    const seenSupport = B.oppSupportRevealed;
+    const cpuPost = cpuPrior ? ((seenSupport && seenSupport.type==='unknown') ? cpuPrior : cpuAttackPosterior(seenSupport||null, B.myLockedAtk, null)) : null;
+    applyCpuWeights(cpuPost);
     const ranked = rankSupportOptions(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, B.myHand, oppTags, 0, iAmTurnPlayer);
+    const cpuReactNote = cpuPost ? cpuBoxHtml('Given the support it just played, the CPU\u2019s attack odds:', cpuPost) : '';
     const redirectTag = oppTags.find(t=>t.type==='redirectOtherAttackValue');
     const redirectWarning = redirectTag ? `<div class="warn-box">${B.oppSupportRevealed.name} redirects your locked ${B.myLockedAtk.toUpperCase()} to use <b>${redirectTag.map[B.myLockedAtk].toUpperCase()}'s damage number</b> instead. Any support you pick that boosts/doubles "${B.myLockedAtk.toUpperCase()}" still applies — it checks which button you pressed, not which number came out — so it's scored against the redirected value below, not wasted.</div>` : '';
     const randomEv = getSelectedDeck() ? randomCardExpectedValue(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, oppTags, 0, iAmTurnPlayer) : null;
-    const combined = ranked.map(r=>({id:r.id, name:r.name, val:r.worst, key:r.key, swing:r.swing, koMe:r.koMe, koOpp:r.koOpp, partial:r.partial, note:null}));
+    const combined = ranked.map(r=>({id:r.id, name:r.name, val:r.cpu?r.mean:r.worst, key:r.key, swing:r.swing, koMe:r.cpu?false:r.koMe, koOpp:r.cpu?false:r.koOpp, partial:r.partial, note:r.cpu?`vs the CPU model: KO them ${fmtPct(r.pKoOpp)}, you ${fmtPct(r.pKoMe)}`:null}));
     if(randomEv){
       combined.push({id:'__random__', name:'Play a random card from my deck', val:randomEv.ev, key:randomEv.key, swing:randomEv.evSwing, note:`Expected value across the ${randomEv.poolSize} cards still unaccounted for in your tracked deck.${randomEv.koMeShare>0 ? ' In '+Math.round(randomEv.koMeShare*100)+'% of those draws the worst case gets you KO\u2019d.' : ''}`, approx:true});
     } else {
@@ -75,6 +109,7 @@ function renderAttackPhase(el){
       <h2>▸ YOUR SUPPORT (REACTING)</h2>
       <div class="small-note">You locked ${B.myLockedAtk.toUpperCase()}. Opponent's support: <b>${B.oppSupportRevealed?B.oppSupportRevealed.name:'none'}</b>. Ranked by worst-case outcome against their 3 possible attacks:</div>
       ${redirectWarning}
+      ${cpuReactNote}
       ${combined.map((r,i)=>`
         <div class="suggestion-rank ${i===0?'top':''}">
           <span>${r.name}${partialMark(r.partial)}${r.note?'<br><span class="small-note">'+r.note+'</span>':''}</span>
@@ -86,10 +121,12 @@ function renderAttackPhase(el){
   }
 
   if(B.atkStep==='myBlindSupport'){
-    const ranked = rankSupportOptionsOpenInfo(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, B.myHand, B.oppHand, iAmTurnPlayer);
+    const ranked = cpuPrior ? rankSupportOptionsCpu(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, B.myHand, iAmTurnPlayer, cpuPrior)
+                            : rankSupportOptionsOpenInfo(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, B.myHand, B.oppHand, iAmTurnPlayer);
+    const cpuBlindNote = cpuPrior ? cpuBoxHtml('CPU attack forecast:', cpuPrior, '<br><span class="small-note">Each option is scored against the support card the CPU\u2019s own logic would answer it with (it sees what you commit).</span>') : '';
     const oppPossibleSets = [[]].concat(B.oppHand.map(c=>parseEffectTags(effectText(c), c)));
     const randomEv = getSelectedDeck() ? randomCardExpectedValue(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, oppPossibleSets, 0, iAmTurnPlayer) : null;
-    const combined = ranked.map(r=>({id:r.id, name:r.name, val:r.worst, key:r.key, swing:r.swing, koMe:r.koMe, koOpp:r.koOpp, partial:r.partial, note:null}));
+    const combined = ranked.map(r=>({id:r.id, name:r.name, val:r.cpu?r.mean:r.worst, key:r.key, swing:r.swing, koMe:r.cpu?false:r.koMe, koOpp:r.cpu?false:r.koOpp, partial:r.partial, note:r.cpu?`vs the CPU model: KO them ${fmtPct(r.pKoOpp)}, you ${fmtPct(r.pKoMe)}`:null}));
     if(randomEv){
       combined.push({id:'__random__', name:'Play a random card from my deck', val:randomEv.ev, key:randomEv.key, swing:randomEv.evSwing, note:`Expected value across the ${randomEv.poolSize} cards still unaccounted for in your tracked deck.${randomEv.koMeShare>0 ? ' In '+Math.round(randomEv.koMeShare*100)+'% of those draws the worst case gets you KO\u2019d.' : ''}`, approx:true});
     } else {
@@ -100,6 +137,7 @@ function renderAttackPhase(el){
     el.innerHTML = `
       <h2>▸ YOUR SUPPORT (COMMITTING BLIND)</h2>
       <div class="small-note">It's the opponent's turn, so you (non-turn player) must commit support first. You locked ${B.myLockedAtk.toUpperCase()}. Since their hand is visible, this is the true worst case across all 3 of their attacks and every support card actually in their hand (${B.oppHand.length} tracked) — not a guess.</div>
+      ${cpuBlindNote}
       <div id="rankedSupportList">
         ${combined.map((r,i)=>`
           <div class="suggestion-rank ${i===0?'top':''}">
