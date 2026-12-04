@@ -256,6 +256,6 @@ function parseEffectTagsCached(text, fromOption){
 function parseEffectTags(text, card){
   const shared = parseEffectTagsCached(text, !!(card && card.type==='option'));
   const out = shared.slice(); out.unmodelled = shared.unmodelled;
-  out.speed = (card && card.speed) || DEFAULT_SUPPORT_SPEED;
+  out.speed = (card && validSpeed(card.speed)) || DEFAULT_SUPPORT_SPEED;
   return out;
 }
