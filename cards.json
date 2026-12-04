@@ -201,7 +201,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Lower opponent's O Attack to 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 12,
@@ -354,7 +354,7 @@
     "xt": "1st attack",
     "xspeed": 2,
     "note": "Attack first.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 21,
@@ -439,7 +439,7 @@
     "xt": "crash",
     "xspeed": 1,
     "note": "If both levels are C, boost Attack power +400.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 26,
@@ -456,7 +456,7 @@
     "xt": "none",
     "xspeed": null,
     "note": "Changes own specialty to fire.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 27,
@@ -507,7 +507,7 @@
     "xt": "1st attack",
     "xspeed": 2,
     "note": "Boost own Attack power +200.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 30,
@@ -524,7 +524,7 @@
     "xt": "X counter",
     "xspeed": 1,
     "note": "Boost own T attack power +300.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 31,
@@ -541,7 +541,7 @@
     "xt": "O counter",
     "xspeed": 1,
     "note": "Boost own X Attack power +200.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 32,
@@ -2224,7 +2224,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Both players use O.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 131,
@@ -2275,7 +2275,7 @@
     "xt": "X to 0",
     "xspeed": 1,
     "note": "If opponent's level is A, opponent's HP are halved.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 134,
@@ -2309,7 +2309,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Boost own X attack power +200. O and T attack power are 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 136,
@@ -2992,7 +2992,7 @@
     "xt": "none",
     "xspeed": null,
     "note": "Boost own attack power +100. Draw 1 card.",
-    "speed": null,
+    "speed": 1,
     "isPartner": true
   },
   {
@@ -3676,7 +3676,7 @@
     "type": "option",
     "name": "Circle Hitter",
     "effect": "If opponent uses Circle, attack first and boost own attack power +500.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 250,
@@ -3795,7 +3795,7 @@
     "type": "option",
     "name": "Recovery Floppy",
     "effect": "Recover own HP by 300.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 267,
