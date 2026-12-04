@@ -8,7 +8,19 @@ A companion tool for *Digimon Digital Card Battle* (PS1). Tracks a live duel tur
 
 - `index.html` — page structure
 - `style.css` — styling
-- `app.js` — all game logic (card loading, solver math, battle flow, card database UI)
+- `js/` — all game logic, as plain scripts that share one global scope (load order is in `index.html`):
+  - `state.js` card data, localStorage, collection-text parsing
+  - `effects.js` X-button effect helpers + support-effect text parser
+  - `bout.js` the battle engine (one O/T/X exchange: order, damage, KOs)
+  - `scoring.js` KO-aware scoring / support ranking
+  - `advice.js` entrance, digivolve, DP and sacrifice advice
+  - `cpu.js` the CPU opponent model: a port of the game's own attack / support decision code
+  - `decks.js` deck generation; `battlestate.js` live match state + log/export
+  - `ui-battle.js`, `ui-attack.js`, `actions.js` the Battle tab; `ui-db.js`, `ui-collection.js`, `ui-decks.js` the other tabs
+  - `main.js` startup (must load last)
+- `tools/apply-speeds.js` — merges speeds exported from the Card Database tab into `cards.json`
+- `docs/DECOMP_NOTES.md` — what the game's decompiled code says about battles, digivolving and the CPU
+- `tests/run.js` — headless engine/parser tests: `node tests/run.js`
 - `cards.json` — the card database (Digimon + Option cards). Edit this directly to fix data, add missing cards, or reorder to match the in-game list.
 
 ## Running it
@@ -24,6 +36,9 @@ Just open `index.html` in a browser. If you're using Chrome or Edge and opened t
 
 ## Known limitations
 
-- Some card effects (discards, HP swaps, specialty swaps, "jamming," ordering "counter" effects) are shown as text only and not yet auto-applied by the solver.
-- Card data was transcribed from a community FAQ and hasn't been fully verified against the cartridge — corrections welcome via `cards.json`.
+- The battle engine (`js/bout.js`) is a port of the game's own resolution code from the decompilation -- see `docs/DECOMP_NOTES.md` for what it does and the rules it encodes.
+- Card data (stats, effect texts) was transcribed from a community FAQ and hasn't been fully verified against the game -- corrections welcome via `cards.json`.
+- Effect speeds: every card has a `speed` (its Support effect's arrow: 3 fast/blue, 2 normal/green, 1 slow/red) and every Digimon with an X-button effect an `xspeed`. `xspeed` is pre-filled with the game's own fixed values; `speed` is `null` (= assumed normal) until you record it -- set it from the Card Database tab (EXPORT MY SPEEDS, then `node tools/apply-speeds.js speeds.json`, to keep them in `cards.json`).
+- Not modelled yet (the app flags these as "partly modeled" where it can): hand-size and DP-slot scaling effects, discard effects, and the Warp / Mutant / Special / Download / ArmorCrash Digivolve cards in the DP *planner* (their exact rules are in `digivolveTargets()`, just not wired in).
+- The CPU model predicts the CPU opponent's attack and support card from the game's own AI code. It cannot know a few things: the per-opponent "style" numbers (set them in the CPU model settings, or leave them on unknown to average), how many cards are left in the CPU's online deck, and what a CPU "gamble" draw turns out to be (treated as no support). Only the battle-phase decisions are ported -- not its Digimon placement, DP or redraw choices. Turn it off when playing a person.
 - No persistence between sessions yet beyond your own card-database edits.
