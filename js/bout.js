@@ -33,7 +33,8 @@
 const STAT_CAP = 9990;
 const ATK_KEYS = ['o','t','x'];
 const ATK_IDX = {o:0, t:1, x:2};
-const DEFAULT_SUPPORT_SPEED = 2;
+const DEFAULT_SUPPORT_SPEED = 2;           // used when a card has no (valid) `speed`: 1 slow (red) .. 3 fast (blue)
+const validSpeed = v => (v===1 || v===2 || v===3) ? v : null;
 // Decomp: "Opponent's attack changes" (Disrupt Ray) also rewrites the attack choice the foe's
 // cross effect keys on.  The solver was built on a play observation that it does NOT.
 // Kept as observed; flip to true to follow the decompiled code instead.
@@ -46,35 +47,43 @@ const capMul = (a,b)=>Math.min(STAT_CAP, a*b);
 function gameDiv(a,b){ if(!a || !b) return 0; let r = Math.floor(a/b); if(r<10) r = 10; return Math.floor(r/10)*10; }
 function scaleValue(v, mult){ return mult<1 ? gameDiv(v, Math.round(1/mult)) : capMul(v, mult); }
 
-// The X-button ability of a card, with the speed the game gives it.
+// The X-button ability of a card, with its speed. The game fixes the speed per ability (table above);
+// a card's `xspeed` in cards.json overrides it if the game ever shows otherwise.
 function crossEffectOf(card){
-  const xt = (card.xt||'').trim();
-  if(isFirstStrikeXTag(xt)) return {kind:'first', speed:2};
-  const neg = parseNegateTag(xt);    if(neg) return {kind:'negate',  slot:ATK_IDX[neg.toLowerCase()], speed:1};
-  const ctr = parseCounterTag(xt);   if(ctr) return {kind:'counter', slot:ATK_IDX[ctr.toLowerCase()], speed:1};
-  if(isCrashXTag(xt))                return {kind:'crash', speed:1};
-  if(isEatUpHpXTag(xt))              return {kind:'eat', speed:2};
-  if(xtGrantsJamming(xt))            return {kind:'jam', speed:3};
-  const fm = parseFoeMultiplier(xt); if(fm) return {kind:'foeMult', spec:fm.spec, mult:fm.mult, speed:1};
+  const xt = (card.xt||'').trim(), over = validSpeed(card.xspeed);
+  const mk = (o, dflt)=> Object.assign(o, {speed: over || dflt});
+  if(isFirstStrikeXTag(xt)) return mk({kind:'first'}, 2);
+  const neg = parseNegateTag(xt);    if(neg) return mk({kind:'negate',  slot:ATK_IDX[neg.toLowerCase()]}, 1);
+  const ctr = parseCounterTag(xt);   if(ctr) return mk({kind:'counter', slot:ATK_IDX[ctr.toLowerCase()]}, 1);
+  if(isCrashXTag(xt))                return mk({kind:'crash'}, 1);
+  if(isEatUpHpXTag(xt))              return mk({kind:'eat'}, 2);
+  if(xtGrantsJamming(xt))            return mk({kind:'jam'}, 3);
+  const fm = parseFoeMultiplier(xt); if(fm) return mk({kind:'foeMult', spec:fm.spec, mult:fm.mult}, 1);
   return null;
 }
 
 function boutValueForMe(r){ return (r.koOpp?1e6:0) - (r.koMe?1e6:0) + (r.myDmg - r.oppDmg); }
 
-function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, iAmTurnPlayer){
+// opts (optional): { choice:[mine, theirs], quiet:true }  -- used by the CPU model (cpu.js).
+//   choice: the attack CHOICE each side has really made (0/1/2, or 3 = not chosen yet), which is what
+//           X-button abilities key on; `a`/`b` then only say which damage number is used. Default: same as a/b.
+//   quiet:  the game's "simulation" mode: forcing / redirecting an attack changes the number used but not the choice.
+function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, iAmTurnPlayer, opts){
   if(iAmTurnPlayer===undefined || iAmTurnPlayer===null){
     // Turn player unknown: assume the seating that is worse for me.
-    const r1 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, true);
-    const r2 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, false);
+    const r1 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, true, opts);
+    const r2 = computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, false, opts);
     return boutValueForMe(r1) <= boutValueForMe(r2) ? r1 : r2;
   }
-  hiddenBuffer = hiddenBuffer || 0;
+  hiddenBuffer = hiddenBuffer || 0; opts = opts || {};
+  const quiet = !!opts.quiet;
   const cards = [myCard, oppCard];                       // side 0 = me, side 1 = opponent
   const tagLists = [mySupportTags||[], oppSupportTags||[]];
   const S = {
     hp:  [myHp, oppHp],
     dmg: [[myCard.o, myCard.t, myCard.x], [oppCard.o, oppCard.t, oppCard.x]],
-    used: [ATK_IDX[a], ATK_IDX[b]], choice: [ATK_IDX[a], ATK_IDX[b]],
+    used: [ATK_IDX[a], ATK_IDX[b]],
+    choice: opts.choice ? opts.choice.map(c=> typeof c==='string' ? ATK_IDX[c] : c) : [ATK_IDX[a], ATK_IDX[b]],
     spec: [myCard.sp, oppCard.sp],
     voided: [0,0],                                       // bit0: Digimon-card support voided, bit1: option support voided
     first: [false,false], counter: [false,false], crash: [false,false], eat: [false,false],
@@ -129,10 +138,10 @@ function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSuppo
       case 'boostBothAttack': [0,1].forEach(p=>[0,1,2].forEach(k=>{ S.dmg[p][k] = t.amount>=0 ? capAdd(S.dmg[p][k], t.amount) : capSub(S.dmg[p][k], -t.amount); })); break;
       case 'zeroBothAttack':  [0,1].forEach(p=>{ S.dmg[p] = [0,0,0]; S.noBuf[p] = true; }); break;
       // --- which attack is used
-      case 'forceOppAttack':  S.used[o] = S.choice[o] = ATK_IDX[t.attack]; break;
-      case 'lockOwnAttack':   S.used[s] = S.choice[s] = ATK_IDX[t.attack]; break;
-      case 'forceBothAttack': S.used[0] = S.choice[0] = S.used[1] = S.choice[1] = ATK_IDX[t.attack]; break;
-      case 'redirectOtherAttackValue': { S.used[o] = ATK_IDX[t.map[ATK_KEYS[S.used[o]]]]; if(REDIRECT_UPDATES_CHOICE) S.choice[o] = S.used[o]; break; }
+      case 'forceOppAttack':  S.used[o] = ATK_IDX[t.attack]; if(!quiet) S.choice[o] = S.used[o]; break;
+      case 'lockOwnAttack':   S.used[s] = ATK_IDX[t.attack]; if(!quiet) S.choice[s] = S.used[s]; break;
+      case 'forceBothAttack': S.used[0] = S.used[1] = ATK_IDX[t.attack]; if(!quiet) S.choice[0] = S.choice[1] = S.used[0]; break;
+      case 'redirectOtherAttackValue': { S.used[o] = ATK_IDX[t.map[ATK_KEYS[S.used[o]]]]; if(REDIRECT_UPDATES_CHOICE && !quiet) S.choice[o] = S.used[o]; break; }
       // --- order / flags
       case 'firstStrike':   S.first[s] = true; break;
       case 'counterAttack': S.counter[s] = true; S.counter[o] = false; break;   // setting yours clears theirs (decomp case 52)
