@@ -12,7 +12,9 @@
     "t": 670,
     "x": 0,
     "xt": "O counter",
-    "note": "Added number of DP cards in DP Slot x100 to own attack power."
+    "xspeed": 1,
+    "note": "Added number of DP cards in DP Slot x100 to own attack power.",
+    "speed": null
   },
   {
     "id": 1,
@@ -27,7 +29,9 @@
     "t": 560,
     "x": 0,
     "xt": "X counter",
-    "note": "Changes own specialty to fire. Boost attack power +100."
+    "xspeed": 1,
+    "note": "Changes own specialty to fire. Boost attack power +100.",
+    "speed": null
   },
   {
     "id": 2,
@@ -42,7 +46,9 @@
     "t": 670,
     "x": 380,
     "xt": "water foe x3",
-    "note": "Add number of cards in hand x100 to own Attack power."
+    "xspeed": 1,
+    "note": "Add number of cards in hand x100 to own Attack power.",
+    "speed": null
   },
   {
     "id": 3,
@@ -57,7 +63,9 @@
     "t": 560,
     "x": 200,
     "xt": "eat up hp",
-    "note": "Digimon KO'd in battle revived with 500 HP. Battle is still lost."
+    "xspeed": 2,
+    "note": "Digimon KO'd in battle revived with 500 HP. Battle is still lost.",
+    "speed": null
   },
   {
     "id": 4,
@@ -72,7 +80,9 @@
     "t": 620,
     "x": 450,
     "xt": "X to 0",
-    "note": "If own Specialty is Fire, boost own attack power +300."
+    "xspeed": 1,
+    "note": "If own Specialty is Fire, boost own attack power +300.",
+    "speed": null
   },
   {
     "id": 5,
@@ -87,7 +97,9 @@
     "t": 710,
     "x": 550,
     "xt": "none",
-    "note": "none"
+    "xspeed": null,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 6,
@@ -102,7 +114,9 @@
     "t": 600,
     "x": 0,
     "xt": "O counter",
-    "note": "Boost own Attack power +300."
+    "xspeed": 1,
+    "note": "Boost own Attack power +300.",
+    "speed": null
   },
   {
     "id": 7,
@@ -117,7 +131,9 @@
     "t": 550,
     "x": 320,
     "xt": "1st attack",
-    "note": "If own Attack is O, Attack first."
+    "xspeed": 2,
+    "note": "If own Attack is O, Attack first.",
+    "speed": null
   },
   {
     "id": 8,
@@ -132,7 +148,9 @@
     "t": 520,
     "x": 370,
     "xt": "water foe x3",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 9,
@@ -147,7 +165,9 @@
     "t": 540,
     "x": 0,
     "xt": "O counter",
-    "note": "If own level is U, boost own Attack power +500."
+    "xspeed": 1,
+    "note": "If own level is U, boost own Attack power +500.",
+    "speed": null
   },
   {
     "id": 10,
@@ -162,7 +182,9 @@
     "t": 510,
     "x": 0,
     "xt": "T counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 11,
@@ -177,7 +199,9 @@
     "t": 400,
     "x": 200,
     "xt": "O to 0",
-    "note": "Lower opponent's O Attack to 0."
+    "xspeed": 1,
+    "note": "Lower opponent's O Attack to 0.",
+    "speed": null
   },
   {
     "id": 12,
@@ -192,7 +216,9 @@
     "t": 480,
     "x": 0,
     "xt": "O counter",
-    "note": "If own level is U, boost own Attack power +300."
+    "xspeed": 1,
+    "note": "If own level is U, boost own Attack power +300.",
+    "speed": null
   },
   {
     "id": 13,
@@ -207,7 +233,9 @@
     "t": 450,
     "x": 200,
     "xt": "1st attack",
-    "note": "If own Attack is T, Attack first."
+    "xspeed": 2,
+    "note": "If own Attack is T, Attack first.",
+    "speed": null
   },
   {
     "id": 14,
@@ -222,7 +250,9 @@
     "t": 420,
     "x": 0,
     "xt": "O counter",
-    "note": "If own level is C, boost own Attack power +300."
+    "xspeed": 1,
+    "note": "If own level is C, boost own Attack power +300.",
+    "speed": null
   },
   {
     "id": 15,
@@ -237,7 +267,9 @@
     "t": 420,
     "x": 0,
     "xt": "O counter",
-    "note": "Change own specialty to fire. Boost own Attack power +200."
+    "xspeed": 1,
+    "note": "Change own specialty to fire. Boost own Attack power +200.",
+    "speed": null
   },
   {
     "id": 16,
@@ -252,7 +284,9 @@
     "t": 380,
     "x": 150,
     "xt": "nature foe x3",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 17,
@@ -267,7 +301,9 @@
     "t": 260,
     "x": 200,
     "xt": "O to 0",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 18,
@@ -282,7 +318,9 @@
     "t": 300,
     "x": 220,
     "xt": "water foe x3",
-    "note": "If opponent's specialty is water, own Attack power is tripled."
+    "xspeed": 1,
+    "note": "If opponent's specialty is water, own Attack power is tripled.",
+    "speed": null
   },
   {
     "id": 19,
@@ -297,7 +335,9 @@
     "t": 360,
     "x": 220,
     "xt": "water foe x3",
-    "note": "Use O and Boost own O Attack power +400."
+    "xspeed": 1,
+    "note": "Use O and Boost own O Attack power +400.",
+    "speed": null
   },
   {
     "id": 20,
@@ -312,7 +352,9 @@
     "t": 310,
     "x": 130,
     "xt": "1st attack",
-    "note": "Attack first."
+    "xspeed": 2,
+    "note": "Attack first.",
+    "speed": null
   },
   {
     "id": 21,
@@ -327,7 +369,9 @@
     "t": 290,
     "x": 120,
     "xt": "1st attack",
-    "note": "Own HP becomes 10. Boost attack power +500."
+    "xspeed": 2,
+    "note": "Own HP becomes 10. Boost attack power +500.",
+    "speed": null
   },
   {
     "id": 22,
@@ -342,7 +386,9 @@
     "t": 310,
     "x": 0,
     "xt": "none",
-    "note": "Discard all own DP cards in DP slot, boost Attack power +300."
+    "xspeed": null,
+    "note": "Discard all own DP cards in DP slot, boost Attack power +300.",
+    "speed": null
   },
   {
     "id": 23,
@@ -357,7 +403,9 @@
     "t": 360,
     "x": 220,
     "xt": "O to 0",
-    "note": "Own O Attack power becomes same as own HP."
+    "xspeed": 1,
+    "note": "Own O Attack power becomes same as own HP.",
+    "speed": null
   },
   {
     "id": 24,
@@ -372,7 +420,9 @@
     "t": 460,
     "x": 100,
     "xt": "O to 0",
-    "note": "Boost own Attack power +200."
+    "xspeed": 1,
+    "note": "Boost own Attack power +200.",
+    "speed": null
   },
   {
     "id": 25,
@@ -387,7 +437,9 @@
     "t": 390,
     "x": 0,
     "xt": "crash",
-    "note": "If both levels are C, boost Attack power +400."
+    "xspeed": 1,
+    "note": "If both levels are C, boost Attack power +400.",
+    "speed": null
   },
   {
     "id": 26,
@@ -402,7 +454,9 @@
     "t": 320,
     "x": 240,
     "xt": "none",
-    "note": "Changes own specialty to fire."
+    "xspeed": null,
+    "note": "Changes own specialty to fire.",
+    "speed": null
   },
   {
     "id": 27,
@@ -417,7 +471,9 @@
     "t": 200,
     "x": 120,
     "xt": "O to 0",
-    "note": "Boost own O Attack power +300."
+    "xspeed": 1,
+    "note": "Boost own O Attack power +300.",
+    "speed": null
   },
   {
     "id": 28,
@@ -432,7 +488,9 @@
     "t": 210,
     "x": 0,
     "xt": "crash",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 29,
@@ -447,7 +505,9 @@
     "t": 170,
     "x": 130,
     "xt": "1st attack",
-    "note": "Boost own Attack power +200."
+    "xspeed": 2,
+    "note": "Boost own Attack power +200.",
+    "speed": null
   },
   {
     "id": 30,
@@ -462,7 +522,9 @@
     "t": 220,
     "x": 0,
     "xt": "X counter",
-    "note": "Boost own T attack power +300."
+    "xspeed": 1,
+    "note": "Boost own T attack power +300.",
+    "speed": null
   },
   {
     "id": 31,
@@ -477,7 +539,9 @@
     "t": 270,
     "x": 0,
     "xt": "O counter",
-    "note": "Boost own X Attack power +200."
+    "xspeed": 1,
+    "note": "Boost own X Attack power +200.",
+    "speed": null
   },
   {
     "id": 32,
@@ -492,7 +556,9 @@
     "t": 200,
     "x": 150,
     "xt": "water foe x3",
-    "note": "If opponent is water, own Attack power is doubled."
+    "xspeed": 1,
+    "note": "If opponent is water, own Attack power is doubled.",
+    "speed": null
   },
   {
     "id": 33,
@@ -507,7 +573,9 @@
     "t": 300,
     "x": 300,
     "xt": "none",
-    "note": "none"
+    "xspeed": null,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 34,
@@ -522,7 +590,9 @@
     "t": 570,
     "x": 390,
     "xt": "O to 0",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 35,
@@ -537,7 +607,9 @@
     "t": 800,
     "x": 0,
     "xt": "X counter",
-    "note": "Change own Specialty to Water. Recover own HP by +100."
+    "xspeed": 1,
+    "note": "Change own Specialty to Water. Recover own HP by +100.",
+    "speed": null
   },
   {
     "id": 36,
@@ -552,7 +624,9 @@
     "t": 450,
     "x": 400,
     "xt": "fire foe x3",
-    "note": "If own specialty is water, opponent's support effect is voided."
+    "xspeed": 1,
+    "note": "If own specialty is water, opponent's support effect is voided.",
+    "speed": null
   },
   {
     "id": 37,
@@ -567,7 +641,9 @@
     "t": 450,
     "x": 400,
     "xt": "fire foe x3",
-    "note": "If own cards in hand is 3 or more, opponent's attack power becomes 0."
+    "xspeed": 1,
+    "note": "If own cards in hand is 3 or more, opponent's attack power becomes 0.",
+    "speed": null
   },
   {
     "id": 38,
@@ -582,7 +658,9 @@
     "t": 480,
     "x": 220,
     "xt": "O to 0",
-    "note": "Recover own HP by +200."
+    "xspeed": 1,
+    "note": "Recover own HP by +200.",
+    "speed": null
   },
   {
     "id": 39,
@@ -597,7 +675,9 @@
     "t": 500,
     "x": 0,
     "xt": "T counter",
-    "note": "Add number of DP cards in DP slot x100 to own HP."
+    "xspeed": 1,
+    "note": "Add number of DP cards in DP slot x100 to own HP.",
+    "speed": null
   },
   {
     "id": 40,
@@ -612,7 +692,9 @@
     "t": 300,
     "x": 250,
     "xt": "O to 0",
-    "note": "If own Specialty is water, opponent's attack power is halved."
+    "xspeed": 1,
+    "note": "If own Specialty is water, opponent's attack power is halved.",
+    "speed": null
   },
   {
     "id": 41,
@@ -627,7 +709,9 @@
     "t": 390,
     "x": 0,
     "xt": "T counter",
-    "note": "T counter attack, attack second."
+    "xspeed": 1,
+    "note": "T counter attack, attack second.",
+    "speed": null
   },
   {
     "id": 42,
@@ -642,7 +726,9 @@
     "t": 360,
     "x": 0,
     "xt": "O counter",
-    "note": "O counter attack, attack second."
+    "xspeed": 1,
+    "note": "O counter attack, attack second.",
+    "speed": null
   },
   {
     "id": 43,
@@ -657,7 +743,9 @@
     "t": 360,
     "x": 200,
     "xt": "jamming",
-    "note": "Opponent's support effect is voided."
+    "xspeed": 3,
+    "note": "Opponent's support effect is voided.",
+    "speed": null
   },
   {
     "id": 44,
@@ -672,7 +760,9 @@
     "t": 380,
     "x": 150,
     "xt": "O to 0",
-    "note": "Lower opponent's Attack power to 0."
+    "xspeed": 1,
+    "note": "Lower opponent's Attack power to 0.",
+    "speed": null
   },
   {
     "id": 45,
@@ -687,7 +777,9 @@
     "t": 480,
     "x": 360,
     "xt": "X to 0",
-    "note": "Lower opponent's X attack power to 0."
+    "xspeed": 1,
+    "note": "Lower opponent's X attack power to 0.",
+    "speed": null
   },
   {
     "id": 46,
@@ -702,7 +794,9 @@
     "t": 230,
     "x": 0,
     "xt": "O counter",
-    "note": "Opponent uses O."
+    "xspeed": 1,
+    "note": "Opponent uses O.",
+    "speed": null
   },
   {
     "id": 47,
@@ -717,7 +811,9 @@
     "t": 250,
     "x": 200,
     "xt": "fire foe x3",
-    "note": "If opponent's Specialty is fire, own attack is tripled."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is fire, own attack is tripled.",
+    "speed": null
   },
   {
     "id": 48,
@@ -732,7 +828,9 @@
     "t": 230,
     "x": 200,
     "xt": "X to 0",
-    "note": "If own attack is not O, recover own HP by +300."
+    "xspeed": 1,
+    "note": "If own attack is not O, recover own HP by +300.",
+    "speed": null
   },
   {
     "id": 49,
@@ -747,7 +845,9 @@
     "t": 220,
     "x": 150,
     "xt": "T to 0",
-    "note": "Own HP becomes 700."
+    "xspeed": 1,
+    "note": "Own HP becomes 700.",
+    "speed": null
   },
   {
     "id": 50,
@@ -762,7 +862,9 @@
     "t": 250,
     "x": 100,
     "xt": "O to 0",
-    "note": "Opponent's attack power is halved."
+    "xspeed": 1,
+    "note": "Opponent's attack power is halved.",
+    "speed": null
   },
   {
     "id": 51,
@@ -777,7 +879,9 @@
     "t": 250,
     "x": 160,
     "xt": "O to 0",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 52,
@@ -792,7 +896,9 @@
     "t": 200,
     "x": 170,
     "xt": "fire foe x3",
-    "note": "Recover own HP by +200."
+    "xspeed": 1,
+    "note": "Recover own HP by +200.",
+    "speed": null
   },
   {
     "id": 53,
@@ -807,7 +913,9 @@
     "t": 220,
     "x": 100,
     "xt": "O to 0",
-    "note": "Changes opponent's specialty to water."
+    "xspeed": 1,
+    "note": "Changes opponent's specialty to water.",
+    "speed": null
   },
   {
     "id": 54,
@@ -822,7 +930,9 @@
     "t": 290,
     "x": 210,
     "xt": "O to 0",
-    "note": "Lower opponent's O attack power to 0."
+    "xspeed": 1,
+    "note": "Lower opponent's O attack power to 0.",
+    "speed": null
   },
   {
     "id": 55,
@@ -837,7 +947,9 @@
     "t": 290,
     "x": 210,
     "xt": "none",
-    "note": "Recover own HP by +200."
+    "xspeed": null,
+    "note": "Recover own HP by +200.",
+    "speed": null
   },
   {
     "id": 56,
@@ -852,7 +964,9 @@
     "t": 200,
     "x": 150,
     "xt": "O to 0",
-    "note": "If opponent used O, change it to X."
+    "xspeed": 1,
+    "note": "If opponent used O, change it to X.",
+    "speed": null
   },
   {
     "id": 57,
@@ -867,7 +981,9 @@
     "t": 370,
     "x": 170,
     "xt": "jamming",
-    "note": "Change own Specialty to water."
+    "xspeed": 3,
+    "note": "Change own Specialty to water.",
+    "speed": null
   },
   {
     "id": 58,
@@ -882,7 +998,9 @@
     "t": 290,
     "x": 180,
     "xt": "fire foe x3",
-    "note": "If opponent's specialty is fire, own attack power is tripled."
+    "xspeed": 1,
+    "note": "If opponent's specialty is fire, own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 59,
@@ -897,7 +1015,9 @@
     "t": 250,
     "x": 0,
     "xt": "O counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 60,
@@ -912,7 +1032,9 @@
     "t": 240,
     "x": 0,
     "xt": "X counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 61,
@@ -927,7 +1049,9 @@
     "t": 240,
     "x": 200,
     "xt": "T to 0",
-    "note": "Lower opponent's T attack power to 0."
+    "xspeed": 1,
+    "note": "Lower opponent's T attack power to 0.",
+    "speed": null
   },
   {
     "id": 62,
@@ -942,7 +1066,9 @@
     "t": 220,
     "x": 140,
     "xt": "O to 0",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 63,
@@ -957,7 +1083,9 @@
     "t": 190,
     "x": 170,
     "xt": "O to 0",
-    "note": "If own HP are less than 200, reduce opponent's attack power to 0."
+    "xspeed": 1,
+    "note": "If own HP are less than 200, reduce opponent's attack power to 0.",
+    "speed": null
   },
   {
     "id": 64,
@@ -972,7 +1100,9 @@
     "t": 180,
     "x": 0,
     "xt": "O to 0",
-    "note": "If opponent's Specialty is fire, reduce opponent's attack power to 0."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is fire, reduce opponent's attack power to 0.",
+    "speed": null
   },
   {
     "id": 65,
@@ -987,7 +1117,9 @@
     "t": 200,
     "x": 150,
     "xt": "fire foe x3",
-    "note": "If opponent's Specialty is fire, own attack power is doubled."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is fire, own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 66,
@@ -1002,7 +1134,9 @@
     "t": 130,
     "x": 100,
     "xt": "O to 0",
-    "note": "Reduce opponent's O attack power to 0."
+    "xspeed": 1,
+    "note": "Reduce opponent's O attack power to 0.",
+    "speed": null
   },
   {
     "id": 67,
@@ -1017,7 +1151,9 @@
     "t": 200,
     "x": 220,
     "xt": "X to 0",
-    "note": "Reduce opponent's X attack power to 0."
+    "xspeed": 1,
+    "note": "Reduce opponent's X attack power to 0.",
+    "speed": null
   },
   {
     "id": 68,
@@ -1032,7 +1168,9 @@
     "t": 230,
     "x": 230,
     "xt": "none",
-    "note": "none"
+    "xspeed": null,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 69,
@@ -1047,7 +1185,9 @@
     "t": 550,
     "x": 350,
     "xt": "O to 0",
-    "note": "Opponent uses O."
+    "xspeed": 1,
+    "note": "Opponent uses O.",
+    "speed": null
   },
   {
     "id": 70,
@@ -1062,7 +1202,9 @@
     "t": 510,
     "x": 420,
     "xt": "darkness foe x3",
-    "note": "If opponent's specialty is Dark, own attack power +200 & HP +200."
+    "xspeed": 1,
+    "note": "If opponent's specialty is Dark, own attack power +200 & HP +200.",
+    "speed": null
   },
   {
     "id": 71,
@@ -1077,7 +1219,9 @@
     "t": 610,
     "x": 370,
     "xt": "X to 0",
-    "note": "X counterattack, attack second."
+    "xspeed": 1,
+    "note": "X counterattack, attack second.",
+    "speed": null
   },
   {
     "id": 72,
@@ -1092,7 +1236,9 @@
     "t": 550,
     "x": 360,
     "xt": "1st attack",
-    "note": "If own level is U, own attack power is doubled."
+    "xspeed": 2,
+    "note": "If own level is U, own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 73,
@@ -1107,7 +1253,9 @@
     "t": 480,
     "x": 320,
     "xt": "eat up hp",
-    "note": "If opponent's HP are 1000+, own attack becomes 'eat up HP.'"
+    "xspeed": 2,
+    "note": "If opponent's HP are 1000+, own attack becomes 'eat up HP.'",
+    "speed": null
   },
   {
     "id": 74,
@@ -1122,7 +1270,9 @@
     "t": 490,
     "x": 250,
     "xt": "1st attack",
-    "note": "none"
+    "xspeed": 2,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 75,
@@ -1137,7 +1287,9 @@
     "t": 570,
     "x": 370,
     "xt": "darkness foe x3",
-    "note": "If opponent's specialty is darkness, boost own attack power +500."
+    "xspeed": 1,
+    "note": "If opponent's specialty is darkness, boost own attack power +500.",
+    "speed": null
   },
   {
     "id": 76,
@@ -1152,7 +1304,9 @@
     "t": 500,
     "x": 400,
     "xt": "T to 0",
-    "note": "If opponent's Specialty is not nature, attack second."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is not nature, attack second.",
+    "speed": null
   },
   {
     "id": 77,
@@ -1167,7 +1321,9 @@
     "t": 520,
     "x": 330,
     "xt": "darkness foe x3",
-    "note": "If opponent's Specialty is darkness, recover own HP by +500."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is darkness, recover own HP by +500.",
+    "speed": null
   },
   {
     "id": 78,
@@ -1182,7 +1338,9 @@
     "t": 340,
     "x": 200,
     "xt": "eat up hp",
-    "note": "Recover HP by +200."
+    "xspeed": 2,
+    "note": "Recover HP by +200.",
+    "speed": null
   },
   {
     "id": 79,
@@ -1197,7 +1355,9 @@
     "t": 400,
     "x": 0,
     "xt": "O counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 80,
@@ -1212,7 +1372,9 @@
     "t": 430,
     "x": 320,
     "xt": "none",
-    "note": "Opponent's support effect is voided. Own attack power is halved."
+    "xspeed": null,
+    "note": "Opponent's support effect is voided. Own attack power is halved.",
+    "speed": null
   },
   {
     "id": 81,
@@ -1227,7 +1389,9 @@
     "t": 360,
     "x": 200,
     "xt": "1st attack",
-    "note": "If own level is A, own attack is doubled."
+    "xspeed": 2,
+    "note": "If own level is A, own attack is doubled.",
+    "speed": null
   },
   {
     "id": 82,
@@ -1242,7 +1406,9 @@
     "t": 200,
     "x": 260,
     "xt": "darkness foe x3",
-    "note": "If opponent's Specialty is darkness, own attack power is tripled."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is darkness, own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 83,
@@ -1257,7 +1423,9 @@
     "t": 300,
     "x": 210,
     "xt": "X to 0",
-    "note": "If own HP are less than 500, boost attack power +300."
+    "xspeed": 1,
+    "note": "If own HP are less than 500, boost attack power +300.",
+    "speed": null
   },
   {
     "id": 84,
@@ -1272,7 +1440,9 @@
     "t": 250,
     "x": 170,
     "xt": "T to 0",
-    "note": "Boost own attack power +100."
+    "xspeed": 1,
+    "note": "Boost own attack power +100.",
+    "speed": null
   },
   {
     "id": 85,
@@ -1287,7 +1457,9 @@
     "t": 280,
     "x": 200,
     "xt": "none",
-    "note": "If own level is lower, boost attack power +500."
+    "xspeed": null,
+    "note": "If own level is lower, boost attack power +500.",
+    "speed": null
   },
   {
     "id": 86,
@@ -1302,7 +1474,9 @@
     "t": 360,
     "x": 0,
     "xt": "O counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 87,
@@ -1317,7 +1491,9 @@
     "t": 200,
     "x": 50,
     "xt": "O to 0",
-    "note": "Recover own HP by +100. Boost own Attack power by +100."
+    "xspeed": 1,
+    "note": "Recover own HP by +100. Boost own Attack power by +100.",
+    "speed": null
   },
   {
     "id": 88,
@@ -1332,7 +1508,9 @@
     "t": 210,
     "x": 150,
     "xt": "O to 0",
-    "note": "If opponent's specialty is darkness, lower opponent's attack power to 0."
+    "xspeed": 1,
+    "note": "If opponent's specialty is darkness, lower opponent's attack power to 0.",
+    "speed": null
   },
   {
     "id": 89,
@@ -1347,7 +1525,9 @@
     "t": 350,
     "x": 250,
     "xt": "1st attack",
-    "note": "Attack first."
+    "xspeed": 2,
+    "note": "Attack first.",
+    "speed": null
   },
   {
     "id": 90,
@@ -1362,7 +1542,9 @@
     "t": 400,
     "x": 0,
     "xt": "T counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 91,
@@ -1377,7 +1559,9 @@
     "t": 310,
     "x": 280,
     "xt": "none",
-    "note": "Boost own attack power +200."
+    "xspeed": null,
+    "note": "Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 92,
@@ -1392,7 +1576,9 @@
     "t": 270,
     "x": 100,
     "xt": "jamming",
-    "note": "Changes opponent's specialty to nature."
+    "xspeed": 3,
+    "note": "Changes opponent's specialty to nature.",
+    "speed": null
   },
   {
     "id": 93,
@@ -1407,7 +1593,9 @@
     "t": 260,
     "x": 150,
     "xt": "O to 0",
-    "note": "Lower opponent's power to 0. Opponent's HP are doubled."
+    "xspeed": 1,
+    "note": "Lower opponent's power to 0. Opponent's HP are doubled.",
+    "speed": null
   },
   {
     "id": 94,
@@ -1422,7 +1610,9 @@
     "t": 250,
     "x": 170,
     "xt": "1st attack",
-    "note": "none"
+    "xspeed": 2,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 95,
@@ -1437,7 +1627,9 @@
     "t": 250,
     "x": 180,
     "xt": "none",
-    "note": "If own level is R, boost own attack power +300."
+    "xspeed": null,
+    "note": "If own level is R, boost own attack power +300.",
+    "speed": null
   },
   {
     "id": 96,
@@ -1452,7 +1644,9 @@
     "t": 240,
     "x": 190,
     "xt": "O to 0",
-    "note": "If opponent's Specialty is darkness, lower opponent's attack power -200."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is darkness, lower opponent's attack power -200.",
+    "speed": null
   },
   {
     "id": 97,
@@ -1467,7 +1661,9 @@
     "t": 220,
     "x": 160,
     "xt": "O to 0",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 98,
@@ -1482,7 +1678,9 @@
     "t": 240,
     "x": 160,
     "xt": "eat up hp",
-    "note": "none"
+    "xspeed": 2,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 99,
@@ -1497,7 +1695,9 @@
     "t": 230,
     "x": 0,
     "xt": "T counter",
-    "note": "Changes own Specialty to Nature. Draw 1 card."
+    "xspeed": 1,
+    "note": "Changes own Specialty to Nature. Draw 1 card.",
+    "speed": null
   },
   {
     "id": 100,
@@ -1512,7 +1712,9 @@
     "t": 240,
     "x": 130,
     "xt": "water foe x3",
-    "note": "If opponent's specialty is water, boost own attack power +300."
+    "xspeed": 1,
+    "note": "If opponent's specialty is water, boost own attack power +300.",
+    "speed": null
   },
   {
     "id": 101,
@@ -1527,7 +1729,9 @@
     "t": 180,
     "x": 130,
     "xt": "X to 0",
-    "note": "If own HP are more than opponent's HP, own attack power is doubled."
+    "xspeed": 1,
+    "note": "If own HP are more than opponent's HP, own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 102,
@@ -1542,7 +1746,9 @@
     "t": 220,
     "x": 190,
     "xt": "jamming",
-    "note": "Lower both players' attack power -200."
+    "xspeed": 3,
+    "note": "Lower both players' attack power -200.",
+    "speed": null
   },
   {
     "id": 103,
@@ -1557,7 +1763,9 @@
     "t": 680,
     "x": 0,
     "xt": "crash",
-    "note": "Own HP are halved. Change own Specialty to Dark."
+    "xspeed": 1,
+    "note": "Own HP are halved. Change own Specialty to Dark.",
+    "speed": null
   },
   {
     "id": 104,
@@ -1572,7 +1780,9 @@
     "t": 700,
     "x": 600,
     "xt": "none",
-    "note": "Discard 7 cards from own Online Deck. Opponent's HP are halved."
+    "xspeed": null,
+    "note": "Discard 7 cards from own Online Deck. Opponent's HP are halved.",
+    "speed": null
   },
   {
     "id": 105,
@@ -1587,7 +1797,9 @@
     "t": 720,
     "x": 0,
     "xt": "crash",
-    "note": "Own HP becomes 10. Changes opponent's specialty to darkness."
+    "xspeed": 1,
+    "note": "Own HP becomes 10. Changes opponent's specialty to darkness.",
+    "speed": null
   },
   {
     "id": 106,
@@ -1602,7 +1814,9 @@
     "t": 530,
     "x": 400,
     "xt": "nature foe x3",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 107,
@@ -1617,7 +1831,9 @@
     "t": 500,
     "x": 400,
     "xt": "jamming",
-    "note": "Both players discard all cards in hand."
+    "xspeed": 3,
+    "note": "Both players discard all cards in hand.",
+    "speed": null
   },
   {
     "id": 108,
@@ -1632,7 +1848,9 @@
     "t": 520,
     "x": 0,
     "xt": "crash",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 109,
@@ -1647,7 +1865,9 @@
     "t": 370,
     "x": 180,
     "xt": "jamming",
-    "note": "Discard 5 cards from own online deck. Boost own attack power +400."
+    "xspeed": 3,
+    "note": "Discard 5 cards from own online deck. Boost own attack power +400.",
+    "speed": null
   },
   {
     "id": 110,
@@ -1662,7 +1882,9 @@
     "t": 360,
     "x": 250,
     "xt": "eat up hp",
-    "note": "Both players boost attack power +200."
+    "xspeed": 2,
+    "note": "Both players boost attack power +200.",
+    "speed": null
   },
   {
     "id": 111,
@@ -1677,7 +1899,9 @@
     "t": 400,
     "x": 300,
     "xt": "eat up hp",
-    "note": "Digimon KO'd in battle revives with 500 HP. Battle is still lost."
+    "xspeed": 2,
+    "note": "Digimon KO'd in battle revives with 500 HP. Battle is still lost.",
+    "speed": null
   },
   {
     "id": 112,
@@ -1692,7 +1916,9 @@
     "t": 290,
     "x": 300,
     "xt": "1st attack",
-    "note": "Both players' HP are halved."
+    "xspeed": 2,
+    "note": "Both players' HP are halved.",
+    "speed": null
   },
   {
     "id": 113,
@@ -1707,7 +1933,9 @@
     "t": 350,
     "x": 450,
     "xt": "nature foe x3",
-    "note": "If opponent's specialty is nature, opponent discards all cards."
+    "xspeed": 1,
+    "note": "If opponent's specialty is nature, opponent discards all cards.",
+    "speed": null
   },
   {
     "id": 114,
@@ -1722,7 +1950,9 @@
     "t": 400,
     "x": 300,
     "xt": "eat up hp",
-    "note": "Discard 7 cards from own online deck, own attack is eat up."
+    "xspeed": 2,
+    "note": "Discard 7 cards from own online deck, own attack is eat up.",
+    "speed": null
   },
   {
     "id": 115,
@@ -1737,7 +1967,9 @@
     "t": 440,
     "x": 200,
     "xt": "jamming",
-    "note": "Own HP becomes 10. Own attack power is doubled."
+    "xspeed": 3,
+    "note": "Own HP becomes 10. Own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 116,
@@ -1752,7 +1984,9 @@
     "t": 590,
     "x": 150,
     "xt": "none",
-    "note": "Own HP are halved. Boost attack power +400."
+    "xspeed": null,
+    "note": "Own HP are halved. Boost attack power +400.",
+    "speed": null
   },
   {
     "id": 117,
@@ -1767,7 +2001,9 @@
     "t": 370,
     "x": 270,
     "xt": "eat up hp",
-    "note": "Discard 1 DP card from own DP slot. Boost own attack power +200."
+    "xspeed": 2,
+    "note": "Discard 1 DP card from own DP slot. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 118,
@@ -1782,7 +2018,9 @@
     "t": 370,
     "x": 220,
     "xt": "jamming",
-    "note": "Discard all cards in own hand, then draw 2 cards."
+    "xspeed": 3,
+    "note": "Discard all cards in own hand, then draw 2 cards.",
+    "speed": null
   },
   {
     "id": 119,
@@ -1797,7 +2035,9 @@
     "t": 440,
     "x": 370,
     "xt": "none",
-    "note": "Own attack becomes T."
+    "xspeed": null,
+    "note": "Own attack becomes T.",
+    "speed": null
   },
   {
     "id": 120,
@@ -1812,7 +2052,9 @@
     "t": 350,
     "x": 250,
     "xt": "nature foe x3",
-    "note": "If opponent's specialty is nature, own attack power is tripled."
+    "xspeed": 1,
+    "note": "If opponent's specialty is nature, own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 121,
@@ -1827,7 +2069,9 @@
     "t": 360,
     "x": 300,
     "xt": "none",
-    "note": "Own attack becomes X."
+    "xspeed": null,
+    "note": "Own attack becomes X.",
+    "speed": null
   },
   {
     "id": 122,
@@ -1842,7 +2086,9 @@
     "t": 320,
     "x": 0,
     "xt": "T counter",
-    "note": "Discard cards in DP slot and multiply attack power by number of discards."
+    "xspeed": 1,
+    "note": "Discard cards in DP slot and multiply attack power by number of discards.",
+    "speed": null
   },
   {
     "id": 123,
@@ -1857,7 +2103,9 @@
     "t": 270,
     "x": 170,
     "xt": "eat up hp",
-    "note": "Changes own specialty to darkness."
+    "xspeed": 2,
+    "note": "Changes own specialty to darkness.",
+    "speed": null
   },
   {
     "id": 124,
@@ -1872,7 +2120,9 @@
     "t": 200,
     "x": 0,
     "xt": "crash",
-    "note": "Own HP are halved. Boost attack power +300."
+    "xspeed": 1,
+    "note": "Own HP are halved. Boost attack power +300.",
+    "speed": null
   },
   {
     "id": 125,
@@ -1887,7 +2137,9 @@
     "t": 200,
     "x": 0,
     "xt": "crash",
-    "note": "Both players boost attack power +300."
+    "xspeed": 1,
+    "note": "Both players boost attack power +300.",
+    "speed": null
   },
   {
     "id": 126,
@@ -1902,7 +2154,9 @@
     "t": 340,
     "x": 100,
     "xt": "O to 0",
-    "note": "Both players use T."
+    "xspeed": 1,
+    "note": "Both players use T.",
+    "speed": null
   },
   {
     "id": 127,
@@ -1917,7 +2171,9 @@
     "t": 310,
     "x": 290,
     "xt": "eat up hp",
-    "note": "Discard 1 card in slot. Change opponent's specialty to darkness."
+    "xspeed": 2,
+    "note": "Discard 1 card in slot. Change opponent's specialty to darkness.",
+    "speed": null
   },
   {
     "id": 128,
@@ -1932,7 +2188,9 @@
     "t": 430,
     "x": 400,
     "xt": "none",
-    "note": "Own attack becomes O."
+    "xspeed": null,
+    "note": "Own attack becomes O.",
+    "speed": null
   },
   {
     "id": 129,
@@ -1947,7 +2205,9 @@
     "t": 150,
     "x": 240,
     "xt": "1st attack",
-    "note": "Both players use X."
+    "xspeed": 2,
+    "note": "Both players use X.",
+    "speed": null
   },
   {
     "id": 130,
@@ -1962,7 +2222,9 @@
     "t": 440,
     "x": 30,
     "xt": "O to 0",
-    "note": "Both players use O."
+    "xspeed": 1,
+    "note": "Both players use O.",
+    "speed": null
   },
   {
     "id": 131,
@@ -1977,7 +2239,9 @@
     "t": 410,
     "x": 350,
     "xt": "none",
-    "note": "Opponent's attack power becomes 300."
+    "xspeed": null,
+    "note": "Opponent's attack power becomes 300.",
+    "speed": null
   },
   {
     "id": 132,
@@ -1992,7 +2256,9 @@
     "t": 200,
     "x": 190,
     "xt": "nature foe x3",
-    "note": "If opponent's Specialty is nature, own attack power is doubled."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is nature, own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 133,
@@ -2007,7 +2273,9 @@
     "t": 300,
     "x": 240,
     "xt": "X to 0",
-    "note": "If opponent's level is A, opponent's HP are halved."
+    "xspeed": 1,
+    "note": "If opponent's level is A, opponent's HP are halved.",
+    "speed": null
   },
   {
     "id": 134,
@@ -2022,7 +2290,9 @@
     "t": 240,
     "x": 200,
     "xt": "T to 0",
-    "note": "Reduce own attack power -100. Recover own HP by +200."
+    "xspeed": 1,
+    "note": "Reduce own attack power -100. Recover own HP by +200.",
+    "speed": null
   },
   {
     "id": 135,
@@ -2037,7 +2307,9 @@
     "t": 200,
     "x": 160,
     "xt": "O to 0",
-    "note": "Boost own X attack power +200. O and T attack power are 0."
+    "xspeed": 1,
+    "note": "Boost own X attack power +200. O and T attack power are 0.",
+    "speed": null
   },
   {
     "id": 136,
@@ -2052,7 +2324,9 @@
     "t": 220,
     "x": 190,
     "xt": "rare foe x3",
-    "note": "If opponent's specialty is rare, opponent's HP becomes 100."
+    "xspeed": 1,
+    "note": "If opponent's specialty is rare, opponent's HP becomes 100.",
+    "speed": null
   },
   {
     "id": 137,
@@ -2067,7 +2341,9 @@
     "t": 240,
     "x": 190,
     "xt": "eat up hp",
-    "note": "Own attack becomes eat up HP. Own attack power is halved."
+    "xspeed": 2,
+    "note": "Own attack becomes eat up HP. Own attack power is halved.",
+    "speed": null
   },
   {
     "id": 138,
@@ -2082,7 +2358,9 @@
     "t": 220,
     "x": 100,
     "xt": "jamming",
-    "note": "Opponent's HP are halved. Opponent's attack power is doubled."
+    "xspeed": 3,
+    "note": "Opponent's HP are halved. Opponent's attack power is doubled.",
+    "speed": null
   },
   {
     "id": 139,
@@ -2097,7 +2375,9 @@
     "t": 570,
     "x": 380,
     "xt": "jamming",
-    "note": "Discard 1 of opponent's cards in DP slot. Draw one card."
+    "xspeed": 3,
+    "note": "Discard 1 of opponent's cards in DP slot. Draw one card.",
+    "speed": null
   },
   {
     "id": 140,
@@ -2112,7 +2392,9 @@
     "t": 600,
     "x": 380,
     "xt": "rare foe x3",
-    "note": "If opponent's specialty is rare, lower opponent's attack power to 0."
+    "xspeed": 1,
+    "note": "If opponent's specialty is rare, lower opponent's attack power to 0.",
+    "speed": null
   },
   {
     "id": 141,
@@ -2127,7 +2409,9 @@
     "t": 750,
     "x": 0,
     "xt": "O counter",
-    "note": "O counter attack. Attack second."
+    "xspeed": 1,
+    "note": "O counter attack. Attack second.",
+    "speed": null
   },
   {
     "id": 142,
@@ -2142,7 +2426,9 @@
     "t": 520,
     "x": 300,
     "xt": "jamming",
-    "note": "Recover own HP by +100. Boost own X attack power by +100."
+    "xspeed": 3,
+    "note": "Recover own HP by +100. Boost own X attack power by +100.",
+    "speed": null
   },
   {
     "id": 143,
@@ -2157,7 +2443,9 @@
     "t": 560,
     "x": 250,
     "xt": "T to 0",
-    "note": "If opponent's specialty is darkness, lower opponent's attack power to 0."
+    "xspeed": 1,
+    "note": "If opponent's specialty is darkness, lower opponent's attack power to 0.",
+    "speed": null
   },
   {
     "id": 144,
@@ -2172,7 +2460,9 @@
     "t": 540,
     "x": 300,
     "xt": "O to 0",
-    "note": "Swap own specialty with opponent's specialty."
+    "xspeed": 1,
+    "note": "Swap own specialty with opponent's specialty.",
+    "speed": null
   },
   {
     "id": 145,
@@ -2187,7 +2477,9 @@
     "t": 600,
     "x": 200,
     "xt": "jamming",
-    "note": "Opponent's Specialty becomes same as own Specialty."
+    "xspeed": 3,
+    "note": "Opponent's Specialty becomes same as own Specialty.",
+    "speed": null
   },
   {
     "id": 146,
@@ -2202,7 +2494,9 @@
     "t": 520,
     "x": 0,
     "xt": "crash",
-    "note": "Opponent uses X."
+    "xspeed": 1,
+    "note": "Opponent uses X.",
+    "speed": null
   },
   {
     "id": 147,
@@ -2217,7 +2511,9 @@
     "t": 500,
     "x": 430,
     "xt": "darkness foe x3",
-    "note": "Recover own HP by +200. Boost attack power by +100."
+    "xspeed": 1,
+    "note": "Recover own HP by +200. Boost attack power by +100.",
+    "speed": null
   },
   {
     "id": 148,
@@ -2232,7 +2528,9 @@
     "t": 570,
     "x": 280,
     "xt": "1st attack",
-    "note": "none"
+    "xspeed": 2,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 149,
@@ -2247,7 +2545,9 @@
     "t": 650,
     "x": 0,
     "xt": "O counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 150,
@@ -2262,7 +2562,9 @@
     "t": 530,
     "x": 150,
     "xt": "jamming",
-    "note": "Lower opponent's X Attack power to 0."
+    "xspeed": 3,
+    "note": "Lower opponent's X Attack power to 0.",
+    "speed": null
   },
   {
     "id": 151,
@@ -2277,7 +2579,9 @@
     "t": 240,
     "x": 120,
     "xt": "O to 0",
-    "note": "If opponent has more than 2 cards in DP slot, his attack power is 0."
+    "xspeed": 1,
+    "note": "If opponent has more than 2 cards in DP slot, his attack power is 0.",
+    "speed": null
   },
   {
     "id": 152,
@@ -2292,7 +2596,9 @@
     "t": 370,
     "x": 230,
     "xt": "darkness foe x3",
-    "note": "If opponent's Specialty is Darkness, opponent's support effect is voided."
+    "xspeed": 1,
+    "note": "If opponent's Specialty is Darkness, opponent's support effect is voided.",
+    "speed": null
   },
   {
     "id": 153,
@@ -2307,7 +2613,9 @@
     "t": 300,
     "x": 0,
     "xt": "X counter",
-    "note": "If opponent uses X, discard all cards in opponent's hand."
+    "xspeed": 1,
+    "note": "If opponent uses X, discard all cards in opponent's hand.",
+    "speed": null
   },
   {
     "id": 154,
@@ -2322,7 +2630,9 @@
     "t": 200,
     "x": 100,
     "xt": "O to 0",
-    "note": "Move the top card from offline pile to online deck."
+    "xspeed": 1,
+    "note": "Move the top card from offline pile to online deck.",
+    "speed": null
   },
   {
     "id": 155,
@@ -2337,7 +2647,9 @@
     "t": 150,
     "x": 150,
     "xt": "O to 0",
-    "note": "Discard opponent's top DP card shown in DP slot."
+    "xspeed": 1,
+    "note": "Discard opponent's top DP card shown in DP slot.",
+    "speed": null
   },
   {
     "id": 156,
@@ -2352,7 +2664,9 @@
     "t": 270,
     "x": 0,
     "xt": "X counter",
-    "note": "Return all cards in own hand to online deck and shuffle."
+    "xspeed": 1,
+    "note": "Return all cards in own hand to online deck and shuffle.",
+    "speed": null
   },
   {
     "id": 157,
@@ -2367,7 +2681,9 @@
     "t": 250,
     "x": 100,
     "xt": "X to 0",
-    "note": "Discard opponent's 2 top DP cards in his DP slot."
+    "xspeed": 1,
+    "note": "Discard opponent's 2 top DP cards in his DP slot.",
+    "speed": null
   },
   {
     "id": 158,
@@ -2382,7 +2698,9 @@
     "t": 150,
     "x": 200,
     "xt": "jamming",
-    "note": "Discard 1 card from opponent's hand at random."
+    "xspeed": 3,
+    "note": "Discard 1 card from opponent's hand at random.",
+    "speed": null
   },
   {
     "id": 159,
@@ -2397,7 +2715,9 @@
     "t": 160,
     "x": 250,
     "xt": "rare foe x3",
-    "note": "Discard 3 cards from opponent's online deck."
+    "xspeed": 1,
+    "note": "Discard 3 cards from opponent's online deck.",
+    "speed": null
   },
   {
     "id": 160,
@@ -2412,7 +2732,9 @@
     "t": 330,
     "x": 120,
     "xt": "none",
-    "note": "Discard all cards in DP slot. Foe discards same number of DP cards."
+    "xspeed": null,
+    "note": "Discard all cards in DP slot. Foe discards same number of DP cards.",
+    "speed": null
   },
   {
     "id": 161,
@@ -2427,7 +2749,9 @@
     "t": 300,
     "x": 220,
     "xt": "rare foe x3",
-    "note": "Opponent uses T."
+    "xspeed": 1,
+    "note": "Opponent uses T.",
+    "speed": null
   },
   {
     "id": 162,
@@ -2442,7 +2766,9 @@
     "t": 250,
     "x": 0,
     "xt": "O counter",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 163,
@@ -2457,7 +2783,9 @@
     "t": 360,
     "x": 320,
     "xt": "none",
-    "note": "none"
+    "xspeed": null,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 164,
@@ -2472,7 +2800,9 @@
     "t": 340,
     "x": 210,
     "xt": "1st attack",
-    "note": "Opponent uses O, lower opponent's attack power -100."
+    "xspeed": 2,
+    "note": "Opponent uses O, lower opponent's attack power -100.",
+    "speed": null
   },
   {
     "id": 165,
@@ -2487,7 +2817,9 @@
     "t": 210,
     "x": 180,
     "xt": "none",
-    "note": "If 1 or less cards left in own hand, opponent's attack power goes to 0."
+    "xspeed": null,
+    "note": "If 1 or less cards left in own hand, opponent's attack power goes to 0.",
+    "speed": null
   },
   {
     "id": 166,
@@ -2502,7 +2834,9 @@
     "t": 200,
     "x": 0,
     "xt": "crash",
-    "note": "Discard all cards in DP slot. Recover HP, number of discards x100."
+    "xspeed": 1,
+    "note": "Discard all cards in DP slot. Recover HP, number of discards x100.",
+    "speed": null
   },
   {
     "id": 167,
@@ -2517,7 +2851,9 @@
     "t": 130,
     "x": 0,
     "xt": "T counter",
-    "note": "Discard 1 card at random from own hand. HP of both players are 200."
+    "xspeed": 1,
+    "note": "Discard 1 card at random from own hand. HP of both players are 200.",
+    "speed": null
   },
   {
     "id": 168,
@@ -2532,7 +2868,9 @@
     "t": 220,
     "x": 50,
     "xt": "jamming",
-    "note": "Opponent's support effect is voided."
+    "xspeed": 3,
+    "note": "Opponent's support effect is voided.",
+    "speed": null
   },
   {
     "id": 169,
@@ -2547,7 +2885,9 @@
     "t": 220,
     "x": 190,
     "xt": "rare foe x3",
-    "note": "none"
+    "xspeed": 1,
+    "note": "none",
+    "speed": null
   },
   {
     "id": 170,
@@ -2562,7 +2902,9 @@
     "t": 120,
     "x": 90,
     "xt": "O to 0",
-    "note": "Own HP becomes same as opponent's."
+    "xspeed": 1,
+    "note": "Own HP becomes same as opponent's.",
+    "speed": null
   },
   {
     "id": 171,
@@ -2577,7 +2919,9 @@
     "t": 280,
     "x": 190,
     "xt": "O to 0",
-    "note": "Opponent's HP become same as own. Own attack power becomes 0."
+    "xspeed": 1,
+    "note": "Opponent's HP become same as own. Own attack power becomes 0.",
+    "speed": null
   },
   {
     "id": 172,
@@ -2592,7 +2936,9 @@
     "t": 350,
     "x": 0,
     "xt": "O counter",
+    "xspeed": 1,
     "note": "Boost own attack power +100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2608,7 +2954,9 @@
     "t": 300,
     "x": 200,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Boost own Attack Power by +100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2624,7 +2972,9 @@
     "t": 460,
     "x": 190,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "If HP is less than opponent's, recover HP +500.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2640,7 +2990,9 @@
     "t": 280,
     "x": 200,
     "xt": "none",
+    "xspeed": null,
     "note": "Boost own attack power +100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2656,7 +3008,9 @@
     "t": 300,
     "x": 200,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Discard 2 cards from opponent's Online Deck. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2672,7 +3026,9 @@
     "t": 350,
     "x": 0,
     "xt": "X counter",
+    "xspeed": 1,
     "note": "Lower opponent's Attack power -100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2688,7 +3044,9 @@
     "t": 300,
     "x": 250,
     "xt": "fire foe x3",
+    "xspeed": 1,
     "note": "Change own Specialty to Nature. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2704,7 +3062,9 @@
     "t": 300,
     "x": 250,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Draw 3 cards.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2720,7 +3080,9 @@
     "t": 300,
     "x": 200,
     "xt": "1st attack",
+    "xspeed": 2,
     "note": "If foe's Specialty is Nature, own Attack Power is doubled. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2736,7 +3098,9 @@
     "t": 340,
     "x": 240,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Attack Power is halved. Recover HP +600.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2752,7 +3116,9 @@
     "t": 220,
     "x": 0,
     "xt": "O counter",
+    "xspeed": 1,
     "note": "Draw 3 cards.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2768,7 +3134,9 @@
     "t": 170,
     "x": 0,
     "xt": "O counter",
+    "xspeed": 1,
     "note": "If foe's Specialty is Dark, own Attack Power is doubled. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2784,7 +3152,9 @@
     "t": 240,
     "x": 0,
     "xt": "T counter",
+    "xspeed": 1,
     "note": "Change own Specialty to Nature. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2800,7 +3170,9 @@
     "t": 300,
     "x": 400,
     "xt": "T to 0",
+    "xspeed": 1,
     "note": "Boost own attack by +100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2816,7 +3188,9 @@
     "t": 350,
     "x": 150,
     "xt": "jamming",
+    "xspeed": 3,
     "note": "Lower opponent's Attack Power -100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2832,7 +3206,9 @@
     "t": 250,
     "x": 170,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Lower opponent's Attack Power -100. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2848,7 +3224,9 @@
     "t": 350,
     "x": 250,
     "xt": "X to 0",
+    "xspeed": 1,
     "note": "Draw 3 cards.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2864,7 +3242,9 @@
     "t": 430,
     "x": 440,
     "xt": "none",
+    "xspeed": null,
     "note": "Discard 2 cards from opponent's Online Deck. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
@@ -2880,667 +3260,779 @@
     "t": 270,
     "x": 230,
     "xt": "O to 0",
+    "xspeed": 1,
     "note": "Discard 2 cards from opponent's Online Deck. Draw 1 card.",
+    "speed": null,
     "isPartner": true
   },
   {
     "id": 191,
     "type": "option",
     "name": "Golden Banana",
-    "effect": "Own HP are halved. Counterattack. Attack second."
+    "effect": "Own HP are halved. Counterattack. Attack second.",
+    "speed": null
   },
   {
     "id": 192,
     "type": "option",
     "name": "Devil's Chip",
-    "effect": "Discard 1 card from own hand. Boost both players' attack power +600."
+    "effect": "Discard 1 card from own hand. Boost both players' attack power +600.",
+    "speed": null
   },
   {
     "id": 193,
     "type": "option",
     "name": "Whistle",
-    "effect": "If own level is below opponent's, opponent's attack power becomes 0."
+    "effect": "If own level is below opponent's, opponent's attack power becomes 0.",
+    "speed": null
   },
   {
     "id": 194,
     "type": "option",
     "name": "Giga Hand",
-    "effect": "Discard 7 cards from online deck. Own attack power is same as HP."
+    "effect": "Discard 7 cards from online deck. Own attack power is same as HP.",
+    "speed": null
   },
   {
     "id": 195,
     "type": "option",
     "name": "Metallic Banana",
-    "effect": "Own HP are halved. Opponent's attack power becomes 0."
+    "effect": "Own HP are halved. Opponent's attack power becomes 0.",
+    "speed": null
   },
   {
     "id": 196,
     "type": "option",
     "name": "Shining Mane",
-    "effect": "If opponent's HP are more than 1000, opponent's HP are halved."
+    "effect": "If opponent's HP are more than 1000, opponent's HP are halved.",
+    "speed": null
   },
   {
     "id": 197,
     "type": "option",
     "name": "Mega Rec. Floppy",
-    "effect": "Discard 7 cards from own online deck. Recover own HP by 1000."
+    "effect": "Discard 7 cards from own online deck. Recover own HP by 1000.",
+    "speed": null
   },
   {
     "id": 198,
     "type": "option",
     "name": "Mega Attack Chip",
-    "effect": "Discard 7 cards from own online deck. Boost own attack power +500."
+    "effect": "Discard 7 cards from own online deck. Boost own attack power +500.",
+    "speed": null
   },
   {
     "id": 199,
     "type": "option",
     "name": "Dark Lord's Cape",
-    "effect": "If opponent's HP is less than own, boost own attack power +400."
+    "effect": "If opponent's HP is less than own, boost own attack power +400.",
+    "speed": null
   },
   {
     "id": 200,
     "type": "option",
     "name": "Fake Sevens",
-    "effect": "No effect (fusion fodder only)."
+    "effect": "No effect (fusion fodder only).",
+    "speed": null
   },
   {
     "id": 201,
     "type": "option",
     "name": "Net Worm",
-    "effect": "If both players use the same attack, discard all cards in foe's hand."
+    "effect": "If both players use the same attack, discard all cards in foe's hand.",
+    "speed": null
   },
   {
     "id": 202,
     "type": "option",
     "name": "Missile Pod",
-    "effect": "Discard all cards in hand. Own attack power is doubled."
+    "effect": "Discard all cards in hand. Own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 203,
     "type": "option",
     "name": "Shogun's Order",
-    "effect": "Both players' attack power become 0."
+    "effect": "Both players' attack power become 0.",
+    "speed": null
   },
   {
     "id": 204,
     "type": "option",
     "name": "Beetle Diamond",
-    "effect": "Attack first. Boost own attack power +100."
+    "effect": "Attack first. Boost own attack power +100.",
+    "speed": null
   },
   {
     "id": 205,
     "type": "option",
     "name": "Dark Bone",
-    "effect": "Own attack becomes 'eat-up HP.'"
+    "effect": "Own attack becomes 'eat-up HP.'",
+    "speed": null
   },
   {
     "id": 206,
     "type": "option",
     "name": "Red Digivice",
-    "effect": "If own specialty is fire, boost own attack power +100, recover HP +200."
+    "effect": "If own specialty is fire, boost own attack power +100, recover HP +200.",
+    "speed": null
   },
   {
     "id": 207,
     "type": "option",
     "name": "Blue Digivice",
-    "effect": "If own specialty is water, boost own attack power +100, recover HP +200."
+    "effect": "If own specialty is water, boost own attack power +100, recover HP +200.",
+    "speed": null
   },
   {
     "id": 208,
     "type": "option",
     "name": "Green Digivice",
-    "effect": "If own specialty is nature, boost own attack power +100, recover HP +200."
+    "effect": "If own specialty is nature, boost own attack power +100, recover HP +200.",
+    "speed": null
   },
   {
     "id": 209,
     "type": "option",
     "name": "Black Digivice",
-    "effect": "If own specialty is darkness, boost own attack power +100, recover HP +200."
+    "effect": "If own specialty is darkness, boost own attack power +100, recover HP +200.",
+    "speed": null
   },
   {
     "id": 210,
     "type": "option",
     "name": "Yellow Digivice",
-    "effect": "If own specialty is rare, boost own attack power +100, recover HP +200."
+    "effect": "If own specialty is rare, boost own attack power +100, recover HP +200.",
+    "speed": null
   },
   {
     "id": 211,
     "type": "option",
     "name": "Pink Digivice",
-    "effect": "If both players' specialties are the same, boost own attack power +200, recover HP +400."
+    "effect": "If both players' specialties are the same, boost own attack power +200, recover HP +400.",
+    "speed": null
   },
   {
     "id": 212,
     "type": "option",
     "name": "Another Dimension",
-    "effect": "Discard 7 cards from both players' online decks."
+    "effect": "Discard 7 cards from both players' online decks.",
+    "speed": null
   },
   {
     "id": 213,
     "type": "option",
     "name": "Uninstall",
-    "effect": "If both attacks are the same, discard 7 cards from foe's online deck."
+    "effect": "If both attacks are the same, discard 7 cards from foe's online deck.",
+    "speed": null
   },
   {
     "id": 214,
     "type": "option",
     "name": "Evil Program",
-    "effect": "Discard 1 card in own DP slot; discard all of foe's cards in DP slot."
+    "effect": "Discard 1 card in own DP slot; discard all of foe's cards in DP slot.",
+    "speed": null
   },
   {
     "id": 215,
     "type": "option",
     "name": "Coliseum",
-    "effect": "Both players' attacks become Circle. Boost own Circle attack +100."
+    "effect": "Both players' attacks become Circle. Boost own Circle attack +100.",
+    "speed": null
   },
   {
     "id": 216,
     "type": "option",
     "name": "Fire Altar",
-    "effect": "Changes opponent's specialty to fire. Draw 1 from own online deck."
+    "effect": "Changes opponent's specialty to fire. Draw 1 from own online deck.",
+    "speed": null
   },
   {
     "id": 217,
     "type": "option",
     "name": "Ice Altar",
-    "effect": "Changes opponent's specialty to water. Draw 1 from own online deck."
+    "effect": "Changes opponent's specialty to water. Draw 1 from own online deck.",
+    "speed": null
   },
   {
     "id": 218,
     "type": "option",
     "name": "Nature Altar",
-    "effect": "Changes opponent's specialty to nature. Draw 1 from own online deck."
+    "effect": "Changes opponent's specialty to nature. Draw 1 from own online deck.",
+    "speed": null
   },
   {
     "id": 219,
     "type": "option",
     "name": "Darkness Altar",
-    "effect": "Changes opponent's specialty to darkness. Draw 1 from own online deck."
+    "effect": "Changes opponent's specialty to darkness. Draw 1 from own online deck.",
+    "speed": null
   },
   {
     "id": 220,
     "type": "option",
     "name": "Rare Altar",
-    "effect": "Changes opponent's specialty to rare. Draw 1 from own online deck."
+    "effect": "Changes opponent's specialty to rare. Draw 1 from own online deck.",
+    "speed": null
   },
   {
     "id": 221,
     "type": "option",
     "name": "Sup. Rec. Floppy",
-    "effect": "If own HP is less than foe's HP, recover HP by 700."
+    "effect": "If own HP is less than foe's HP, recover HP by 700.",
+    "speed": null
   },
   {
     "id": 222,
     "type": "option",
     "name": "Mega Def. Disk Circle",
-    "effect": "Opponent's Circle Attack Power goes to 0. Recover own HP by +100."
+    "effect": "Opponent's Circle Attack Power goes to 0. Recover own HP by +100.",
+    "speed": null
   },
   {
     "id": 223,
     "type": "option",
     "name": "Mega Def. Disk Triangle",
-    "effect": "Opponent's Triangle Attack Power goes to 0. Recover own HP by +100."
+    "effect": "Opponent's Triangle Attack Power goes to 0. Recover own HP by +100.",
+    "speed": null
   },
   {
     "id": 224,
     "type": "option",
     "name": "Mega Def. Disk X",
-    "effect": "Opponent's X Attack Power goes to 0. Recover own HP by +100."
+    "effect": "Opponent's X Attack Power goes to 0. Recover own HP by +100.",
+    "speed": null
   },
   {
     "id": 225,
     "type": "option",
     "name": "Heap of Junk",
-    "effect": "Opponent discards 2 cards from online deck and 1 from hand."
+    "effect": "Opponent discards 2 cards from online deck and 1 from hand.",
+    "speed": null
   },
   {
     "id": 226,
     "type": "option",
     "name": "Beam Gun",
-    "effect": "Own attack power becomes 0. Opponent's HP are halved."
+    "effect": "Own attack power becomes 0. Opponent's HP are halved.",
+    "speed": null
   },
   {
     "id": 227,
     "type": "option",
     "name": "Chain Saw",
-    "effect": "Own HP becomes 10. Own attack power is tripled."
+    "effect": "Own HP becomes 10. Own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 228,
     "type": "option",
     "name": "Metal Parts",
-    "effect": "Discard own hand. Multiply own attack power by number discarded."
+    "effect": "Discard own hand. Multiply own attack power by number discarded.",
+    "speed": null
   },
   {
     "id": 229,
     "type": "option",
     "name": "Metal Armor",
-    "effect": "Discard own DP slot cards. Multiply own attack power by number discarded."
+    "effect": "Discard own DP slot cards. Multiply own attack power by number discarded.",
+    "speed": null
   },
   {
     "id": 230,
     "type": "option",
     "name": "Mega Hand",
-    "effect": "Own attack power matches own HP, then own HP are halved."
+    "effect": "Own attack power matches own HP, then own HP are halved.",
+    "speed": null
   },
   {
     "id": 231,
     "type": "option",
     "name": "Level Balancer",
-    "effect": "If own level is R, boost own attack power +400."
+    "effect": "If own level is R, boost own attack power +400.",
+    "speed": null
   },
   {
     "id": 232,
     "type": "option",
     "name": "Level Manager",
-    "effect": "If own level is C, boost own attack power +400."
+    "effect": "If own level is C, boost own attack power +400.",
+    "speed": null
   },
   {
     "id": 233,
     "type": "option",
     "name": "Level Booster",
-    "effect": "If own level is U, boost own attack power +400."
+    "effect": "If own level is U, boost own attack power +400.",
+    "speed": null
   },
   {
     "id": 234,
     "type": "option",
     "name": "Armor Clash",
-    "effect": "If opponent is level A, his attack power becomes 0 and own attack power is doubled."
+    "effect": "If opponent is level A, his attack power becomes 0 and own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 235,
     "type": "option",
     "name": "Silver Ball",
-    "effect": "If opponent is level U, his attack power becomes 0 and own attack power is doubled."
+    "effect": "If opponent is level U, his attack power becomes 0 and own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 236,
     "type": "option",
     "name": "Coral Charm",
-    "effect": "If foe's specialty is Fire or Water, his attack goes to 0."
+    "effect": "If foe's specialty is Fire or Water, his attack goes to 0.",
+    "speed": null
   },
   {
     "id": 237,
     "type": "option",
     "name": "Patch of Love",
-    "effect": "If foe's specialty is Nature or Darkness, his attack power goes to 0."
+    "effect": "If foe's specialty is Nature or Darkness, his attack power goes to 0.",
+    "speed": null
   },
   {
     "id": 238,
     "type": "option",
     "name": "Mystery Egg",
-    "effect": "Changes both players' specialties to Rare."
+    "effect": "Changes both players' specialties to Rare.",
+    "speed": null
   },
   {
     "id": 239,
     "type": "option",
     "name": "Miracle Ruby",
-    "effect": "KO'd Digimon revives with 1000 HP. Battle is still lost."
+    "effect": "KO'd Digimon revives with 1000 HP. Battle is still lost.",
+    "speed": null
   },
   {
     "id": 240,
     "type": "option",
     "name": "Cyber Parts",
-    "effect": "If both attacks are the same, own attack power is tripled."
+    "effect": "If both attacks are the same, own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 241,
     "type": "option",
     "name": "Liquid Crystal",
-    "effect": "If both players use the same attack, opponent's attack power becomes 0."
+    "effect": "If both players use the same attack, opponent's attack power becomes 0.",
+    "speed": null
   },
   {
     "id": 242,
     "type": "option",
     "name": "Deluxe Mushroom",
-    "effect": "If both players use the same attack, recover own HP by 700."
+    "effect": "If both players use the same attack, recover own HP by 700.",
+    "speed": null
   },
   {
     "id": 243,
     "type": "option",
     "name": "Lucky Mushroom",
-    "effect": "If both attacks are different, recover own HP by 500."
+    "effect": "If both attacks are different, recover own HP by 500.",
+    "speed": null
   },
   {
     "id": 244,
     "type": "option",
     "name": "Premium Steak",
-    "effect": "Recover own HP by 500. Recover foe's HP by 200."
+    "effect": "Recover own HP by 500. Recover foe's HP by 200.",
+    "speed": null
   },
   {
     "id": 245,
     "type": "option",
     "name": "Short Lance",
-    "effect": "If both attacks are different, own attack power is doubled."
+    "effect": "If both attacks are different, own attack power is doubled.",
+    "speed": null
   },
   {
     "id": 246,
     "type": "option",
     "name": "Med. Rec. Floppy",
-    "effect": "Own attack power is halved. Recover own HP by 500."
+    "effect": "Own attack power is halved. Recover own HP by 500.",
+    "speed": null
   },
   {
     "id": 247,
     "type": "option",
     "name": "Digimon Analyzer",
-    "effect": "Move top 3 cards from offline to online deck and shuffle."
+    "effect": "Move top 3 cards from offline to online deck and shuffle.",
+    "speed": null
   },
   {
     "id": 248,
     "type": "option",
     "name": "Training Manual",
-    "effect": "Draw until there are 4 cards in own hand. Recover own HP +100."
+    "effect": "Draw until there are 4 cards in own hand. Recover own HP +100.",
+    "speed": null
   },
   {
     "id": 249,
     "type": "option",
     "name": "Circle Hitter",
-    "effect": "If opponent uses Circle, attack first and boost own attack power +500."
+    "effect": "If opponent uses Circle, attack first and boost own attack power +500.",
+    "speed": null
   },
   {
     "id": 250,
     "type": "option",
     "name": "Triangle Hitter",
-    "effect": "If opponent uses Triangle, attack first and boost own attack power +500."
+    "effect": "If opponent uses Triangle, attack first and boost own attack power +500.",
+    "speed": null
   },
   {
     "id": 251,
     "type": "option",
     "name": "Cross Hitter",
-    "effect": "If opponent uses X, attack first and boost own attack power +500."
+    "effect": "If opponent uses X, attack first and boost own attack power +500.",
+    "speed": null
   },
   {
     "id": 252,
     "type": "option",
     "name": "Suka's Curse",
-    "effect": "Opponent discards 2 cards at random from hand."
+    "effect": "Opponent discards 2 cards at random from hand.",
+    "speed": null
   },
   {
     "id": 253,
     "type": "option",
     "name": "Cherrymon's Mist",
-    "effect": "Opponent's support and option effects are voided."
+    "effect": "Opponent's support and option effects are voided.",
+    "speed": null
   },
   {
     "id": 254,
     "type": "option",
     "name": "Hacking",
-    "effect": "If own level is lower, switch HP with opponent."
+    "effect": "If own level is lower, switch HP with opponent.",
+    "speed": null
   },
   {
     "id": 255,
     "type": "option",
     "name": "Digimon Grave",
-    "effect": "Opponent discards 4 top cards from online deck."
+    "effect": "Opponent discards 4 top cards from online deck.",
+    "speed": null
   },
   {
     "id": 256,
     "type": "option",
     "name": "Data Copy",
-    "effect": "Copy opponent's attack power, HP, and specialty."
+    "effect": "Copy opponent's attack power, HP, and specialty.",
+    "speed": null
   },
   {
     "id": 257,
     "type": "option",
     "name": "Partner Finder",
-    "effect": "Pick a partner card from own online deck at random into hand."
+    "effect": "Pick a partner card from own online deck at random into hand.",
+    "speed": null
   },
   {
     "id": 258,
     "type": "option",
     "name": "Fire Spot",
-    "effect": "Change own specialty to fire. Boost own attack power +200."
+    "effect": "Change own specialty to fire. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 259,
     "type": "option",
     "name": "Ice Crystal",
-    "effect": "Change own specialty to water. Boost own attack power +200."
+    "effect": "Change own specialty to water. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 260,
     "type": "option",
     "name": "Earth Charm",
-    "effect": "Change own specialty to nature. Boost own attack power +200."
+    "effect": "Change own specialty to nature. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 261,
     "type": "option",
     "name": "Black Gear",
-    "effect": "Change own specialty to darkness. Boost own attack power +200."
+    "effect": "Change own specialty to darkness. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 262,
     "type": "option",
     "name": "Stuffed Animal",
-    "effect": "Change own specialty to rare. Boost own attack power +200."
+    "effect": "Change own specialty to rare. Boost own attack power +200.",
+    "speed": null
   },
   {
     "id": 263,
     "type": "option",
     "name": "Disrupt Ray",
-    "effect": "Opponent's attack changes: Circle\u2192Triangle, Triangle\u2192X, X\u2192Circle."
+    "effect": "Opponent's attack changes: Circle\u2192Triangle, Triangle\u2192X, X\u2192Circle.",
+    "speed": null
   },
   {
     "id": 264,
     "type": "option",
     "name": "Attack Chip",
-    "effect": "Boost own attack power +300."
+    "effect": "Boost own attack power +300.",
+    "speed": null
   },
   {
     "id": 265,
     "type": "option",
     "name": "High Speed Disk",
-    "effect": "Randomly discard 1 card from own hand. Opponent's attack power is 0."
+    "effect": "Randomly discard 1 card from own hand. Opponent's attack power is 0.",
+    "speed": null
   },
   {
     "id": 266,
     "type": "option",
     "name": "Recovery Floppy",
-    "effect": "Recover own HP by 300."
+    "effect": "Recover own HP by 300.",
+    "speed": null
   },
   {
     "id": 267,
     "type": "option",
     "name": "Attack Disk Circle",
-    "effect": "Own Circle attack power is doubled."
+    "effect": "Own Circle attack power is doubled.",
+    "speed": null
   },
   {
     "id": 268,
     "type": "option",
     "name": "Attack Disk Triangle",
-    "effect": "Own Triangle attack power is doubled."
+    "effect": "Own Triangle attack power is doubled.",
+    "speed": null
   },
   {
     "id": 269,
     "type": "option",
     "name": "Attack Disk X",
-    "effect": "Own X attack power is doubled."
+    "effect": "Own X attack power is doubled.",
+    "speed": null
   },
   {
     "id": 270,
     "type": "option",
     "name": "Defense Disk Circle",
-    "effect": "Opponent's Circle attack power is 0."
+    "effect": "Opponent's Circle attack power is 0.",
+    "speed": null
   },
   {
     "id": 271,
     "type": "option",
     "name": "Defense Disk Triangle",
-    "effect": "Opponent's Triangle attack power is 0."
+    "effect": "Opponent's Triangle attack power is 0.",
+    "speed": null
   },
   {
     "id": 272,
     "type": "option",
     "name": "Defense Disk X",
-    "effect": "Opponent's X attack power is 0."
+    "effect": "Opponent's X attack power is 0.",
+    "speed": null
   },
   {
     "id": 273,
     "type": "option",
     "name": "Digi-Garnet",
-    "effect": "Boost own attack power +100."
+    "effect": "Boost own attack power +100.",
+    "speed": null
   },
   {
     "id": 274,
     "type": "option",
     "name": "Digi-Amethyst",
-    "effect": "Recover own HP by +100."
+    "effect": "Recover own HP by +100.",
+    "speed": null
   },
   {
     "id": 275,
     "type": "option",
     "name": "Digi-Aquamarine",
-    "effect": "KO'd Digimon revives with 100 HP. Battle is still lost."
+    "effect": "KO'd Digimon revives with 100 HP. Battle is still lost.",
+    "speed": null
   },
   {
     "id": 276,
     "type": "option",
     "name": "Digi-Diamond",
-    "effect": "Draw 2 cards from online deck."
+    "effect": "Draw 2 cards from online deck.",
+    "speed": null
   },
   {
     "id": 277,
     "type": "option",
     "name": "Digi-Emerald",
-    "effect": "Change own Specialty to Nature."
+    "effect": "Change own Specialty to Nature.",
+    "speed": null
   },
   {
     "id": 278,
     "type": "option",
     "name": "Digi-Pearl",
-    "effect": "Change own Specialty to Rare."
+    "effect": "Change own Specialty to Rare.",
+    "speed": null
   },
   {
     "id": 279,
     "type": "option",
     "name": "Digi-Ruby",
-    "effect": "Change own Specialty to Fire."
+    "effect": "Change own Specialty to Fire.",
+    "speed": null
   },
   {
     "id": 280,
     "type": "option",
     "name": "Digi-Sardonyx",
-    "effect": "Change own Specialty to Darkness."
+    "effect": "Change own Specialty to Darkness.",
+    "speed": null
   },
   {
     "id": 281,
     "type": "option",
     "name": "Digi-Sapphire",
-    "effect": "Change own Specialty to Water."
+    "effect": "Change own Specialty to Water.",
+    "speed": null
   },
   {
     "id": 282,
     "type": "option",
     "name": "Digi-Opal",
-    "effect": "Own attack becomes Circle."
+    "effect": "Own attack becomes Circle.",
+    "speed": null
   },
   {
     "id": 283,
     "type": "option",
     "name": "Digi-Topaz",
-    "effect": "Own attack becomes Triangle."
+    "effect": "Own attack becomes Triangle.",
+    "speed": null
   },
   {
     "id": 284,
     "type": "option",
     "name": "Digi-Turquoise",
-    "effect": "Own attack becomes Cross."
+    "effect": "Own attack becomes Cross.",
+    "speed": null
   },
   {
     "id": 285,
     "type": "option",
     "name": "Wild Sevens",
-    "effect": "Own attack power is tripled."
+    "effect": "Own attack power is tripled.",
+    "speed": null
   },
   {
     "id": 286,
     "type": "option",
     "name": "Holy Sevens",
-    "effect": "Recover own HP by 1000."
+    "effect": "Recover own HP by 1000.",
+    "speed": null
   },
   {
     "id": 287,
     "type": "option",
     "name": "Dark Sevens",
-    "effect": "If opponent's HP is lower than own, opponent's HP becomes 10."
+    "effect": "If opponent's HP is lower than own, opponent's HP becomes 10.",
+    "speed": null
   },
   {
     "id": 288,
     "type": "option",
     "name": "Grand Sevens",
-    "effect": "Own attack power is boosted by the number of own HP."
+    "effect": "Own attack power is boosted by the number of own HP.",
+    "speed": null
   },
   {
     "id": 289,
     "type": "option",
     "name": "Mystic Sevens",
-    "effect": "Opponent's support and option effects are voided. His attack power is 0."
+    "effect": "Opponent's support and option effects are voided. His attack power is 0.",
+    "speed": null
   },
   {
     "id": 290,
     "type": "option",
     "name": "Speed Sevens",
-    "effect": "Attack first. Own attack becomes \"Eat-up HP.\" Boost Attack Power +200"
+    "effect": "Attack first. Own attack becomes \"Eat-up HP.\" Boost Attack Power +200",
+    "speed": null
   },
   {
     "id": 291,
     "type": "option",
     "name": "Reverse Sevens",
-    "effect": "Move top 10 cards from offline pile to online deck, then shuffle."
+    "effect": "Move top 10 cards from offline pile to online deck, then shuffle.",
+    "speed": null
   },
   {
     "id": 292,
     "type": "option",
     "name": "Rosemon's Lure",
-    "effect": "Opponent discards his hand and all cards in his DP slot."
+    "effect": "Opponent discards his hand and all cards in his DP slot.",
+    "speed": null
   },
   {
     "id": 293,
     "type": "option",
     "name": "Download Digivolve",
-    "effect": "Can digivolve regardless of own Specialty, level, or Digivolve points."
+    "effect": "Can digivolve regardless of own Specialty, level, or Digivolve points.",
+    "speed": null
   },
   {
     "id": 294,
     "type": "option",
     "name": "ArmorCrash Digivolve",
-    "effect": "Digivolve a level A Digimon to C or U (DP needed)."
+    "effect": "Digivolve a level A Digimon to C or U (DP needed).",
+    "speed": null
   },
   {
     "id": 295,
     "type": "option",
     "name": "Special Digivolve",
-    "effect": "Can digivolve regardless of own specialty by adding DP 20."
+    "effect": "Can digivolve regardless of own specialty by adding DP 20.",
+    "speed": null
   },
   {
     "id": 296,
     "type": "option",
     "name": "Mutant Digivolve",
-    "effect": "Can digivolve a Digimon at the same level (needs DP; ignores specialty)."
+    "effect": "Can digivolve a Digimon at the same level (needs DP; ignores specialty).",
+    "speed": null
   },
   {
     "id": 297,
     "type": "option",
     "name": "Warp Digivolve",
-    "effect": "Can digivolve from R to U (DP needed)."
+    "effect": "Can digivolve from R to U (DP needed).",
+    "speed": null
   },
   {
     "id": 298,
     "type": "option",
     "name": "De-Armor Digivolve",
-    "effect": "Downgrade a level A Digimon to level R."
+    "effect": "Downgrade a level A Digimon to level R.",
+    "speed": null
   },
   {
     "id": 299,
     "type": "option",
     "name": "Speed-Digivolve",
-    "effect": "Can disregard DP when digivolving (not possible in abnormal states)."
+    "effect": "Can disregard DP when digivolving (not possible in abnormal states).",
+    "speed": null
   },
   {
     "id": 300,
     "type": "option",
     "name": "Digi-Devolve",
-    "effect": "Downgrade own digivolution by 1 stage. HP doubles if successful."
+    "effect": "Downgrade own digivolution by 1 stage. HP doubles if successful.",
+    "speed": null
   }
 ]
