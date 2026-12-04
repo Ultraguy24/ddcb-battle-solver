@@ -133,7 +133,7 @@
     "xt": "1st attack",
     "xspeed": 2,
     "note": "If own Attack is O, Attack first.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 8,
@@ -269,7 +269,7 @@
     "xt": "O counter",
     "xspeed": 1,
     "note": "Change own specialty to fire. Boost own Attack power +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 16,
@@ -694,7 +694,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "If own Specialty is water, opponent's attack power is halved.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 41,
@@ -825,12 +825,12 @@
     "dp": 40,
     "pp": 20,
     "o": 330,
-    "t": 230,
+    "t": 290,
     "x": 200,
     "xt": "X to 0",
     "xspeed": 1,
     "note": "If own attack is not O, recover own HP by +300.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 49,
@@ -983,7 +983,7 @@
     "xt": "jamming",
     "xspeed": 3,
     "note": "Change own Specialty to water.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 58,
@@ -1000,7 +1000,7 @@
     "xt": "fire foe x3",
     "xspeed": 1,
     "note": "If opponent's specialty is fire, own attack power is tripled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 59,
@@ -1119,7 +1119,7 @@
     "xt": "fire foe x3",
     "xspeed": 1,
     "note": "If opponent's Specialty is fire, own attack power is doubled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 66,
@@ -1340,7 +1340,7 @@
     "xt": "eat up hp",
     "xspeed": 2,
     "note": "Recover HP by +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 79,
@@ -1697,7 +1697,7 @@
     "xt": "T counter",
     "xspeed": 1,
     "note": "Changes own Specialty to Nature. Draw 1 card.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 100,
@@ -2914,14 +2914,14 @@
     "sp": "Rare",
     "hp": 550,
     "dp": 0,
-    "pp": 10,
+    "pp": 20,
     "o": 120,
     "t": 280,
     "x": 190,
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Opponent's HP become same as own. Own attack power becomes 0.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 172,
@@ -3662,7 +3662,7 @@
     "type": "option",
     "name": "Digimon Analyzer",
     "effect": "Move top 3 cards from offline to online deck and shuffle.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 248,
@@ -3739,14 +3739,14 @@
     "type": "option",
     "name": "Fire Spot",
     "effect": "Change own specialty to fire. Boost own attack power +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 259,
     "type": "option",
     "name": "Ice Crystal",
     "effect": "Change own specialty to water. Boost own attack power +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 260,
