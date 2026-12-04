@@ -30,17 +30,22 @@ function cellScore(cell, st){
 // this tie-break -- the worst case still decides first. Set a weight to 0 for an attack the CPU
 // never picks.
 const OPP_ATTACK_WEIGHTS = {o:1, t:1, x:1};
+// 'worst': rank by the worst case, weights only break ties (the original behaviour).
+// 'cpu':   the weights come from the CPU model (cpu.js), so rank by the expected score under them.
+const OPP_MODEL = { mode:'worst' };
 // cells: every outcome the opponent can steer towards for ONE option of mine; ws: how likely each is.
 function outcomeOf(cells, st, ws){
   let w = null, worst = Infinity, sum = 0, tot = 0;
+  const cpuMode = OPP_MODEL.mode==='cpu' && ws && ws.some(x=>x>0);
   cells.forEach((c,i)=>{
     const sc = cellScore(c, st), wt = ws ? ws[i] : 1;
+    if(cpuMode && !(wt > 0)) return;            // an attack the CPU model says it never picks is not a "worst case"
     if(sc<worst){ worst = sc; w = c; }
     sum += sc*wt; tot += wt;
   });
   const mean = tot ? sum/tot : worst;
   // scores are whole numbers, so the tie-break term can never outweigh a real difference
-  return { worst, mean, key:worst + mean*1e-6, swing:cellSwing(w), koMe:w.koMe, koOpp:w.koOpp };
+  return { worst, mean, key: cpuMode ? mean + worst*1e-6 : worst + mean*1e-6, swing:cellSwing(w), koMe:w.koMe, koOpp:w.koOpp };
 }
 
 function maximin(grid){
