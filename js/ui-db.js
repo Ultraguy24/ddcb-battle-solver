@@ -23,10 +23,47 @@ function renderDbTable(){
       <td>${c.hp}</td><td>${c.dp}</td><td>${c.pp}</td>
       <td>${c.o}</td><td>${c.t}</td><td>${c.x}</td>
       <td style="max-width:220px">${c.xt}</td>
+      <td>${c.xt && c.xt!=='none' ? speedSelect(c.id, 'xspeed', c.xspeed, 'game default') : ''}</td>
+      <td>${speedSelect(c.id, 'speed', c.speed, 'normal?')}</td>
       <td><button class="btn small secondary" data-editid="${c.id}">EDIT</button></td>
     </tr>
   `).join('');
   document.querySelectorAll('[data-editid]').forEach(b=>b.addEventListener('click', ()=>openEditForm(b.dataset.editid)));
+  wireSpeedSelects();
+}
+
+// ---- effect speeds -----------------------------------------------------------------------------
+// 3 = fast (blue arrow), 2 = normal (green), 1 = slow (red). Blank = not known yet: the solver then assumes
+// normal for a support effect and the game's fixed value for an X-button effect.
+function speedSelect(id, field, value, blankLabel){
+  const opts = [['', blankLabel], [3,'3 fast (blue)'], [2,'2 normal (green)'], [1,'1 slow (red)']];
+  return `<select class="speed-sel" data-speed-id="${id}" data-speed-field="${field}">` +
+    opts.map(([v,l])=>`<option value="${v}" ${(value==null?'':value)===v?'selected':''}>${l}</option>`).join('') + '</select>';
+}
+function wireSpeedSelects(){
+  document.querySelectorAll('.speed-sel').forEach(sel=>sel.addEventListener('change', ()=>setCardSpeed(sel.dataset.speedId, sel.dataset.speedField, sel.value)));
+}
+async function setCardSpeed(id, field, raw){
+  const v = raw==='' ? null : parseInt(raw);
+  if(SEED_CARDS.some(c=>String(c.id)===String(id))){
+    cardOverrides[id] = Object.assign({}, cardOverrides[id]||{}, {[field]: v});
+    await saveOverrides();
+  } else {
+    const i = customCards.findIndex(c=>String(c.id)===String(id));
+    if(i>=0){ customCards[i][field] = v; await saveCustomCards(); }
+  }
+  rebuildAllCards();
+}
+// {id: {speed, xspeed}} for every card that has a speed entered -- what tools/apply-speeds.js merges into cards.json
+function exportSpeeds(){
+  const out = {};
+  ALL_CARDS.forEach(c=>{
+    const e = {};
+    if(c.speed!=null) e.speed = c.speed;
+    if(c.type==='digimon' && c.xspeed!=null) e.xspeed = c.xspeed;
+    if(Object.keys(e).length) out[c.id] = Object.assign({name:c.name}, e);
+  });
+  return JSON.stringify(out, null, 1);
 }
 
 function renderSpecFilters(){
@@ -83,7 +120,7 @@ function wireDbTab(){
       isPartner: document.getElementById('ef-partner').checked
     };
     const isSeed = SEED_CARDS.some(c=>String(c.id)===String(idRaw));
-    if(isSeed){ cardOverrides[idRaw]=fields; await saveOverrides(); }
+    if(isSeed){ cardOverrides[idRaw]=Object.assign({}, cardOverrides[idRaw]||{}, fields); await saveOverrides(); }   // merge: keeps speeds entered in the table
     else if(customCards.some(c=>String(c.id)===String(idRaw))){
       const idx = customCards.findIndex(c=>String(c.id)===String(idRaw));
       customCards[idx] = Object.assign({id:idRaw}, fields);
@@ -99,6 +136,9 @@ function wireDbTab(){
     rebuildAllCards(); renderDbTable();
   });
   document.getElementById('optSearch').addEventListener('input', renderOptionTable);
+  document.getElementById('exportSpeedsBtn').addEventListener('click', ()=>{
+    const ta = document.getElementById('speedExport'); ta.value = exportSpeeds(); ta.style.display = 'block'; ta.select();
+  });
 }
 
 function renderOptionTable(){
@@ -106,5 +146,6 @@ function renderOptionTable(){
   document.getElementById('optCount').textContent = optRows.length;
   const q = document.getElementById('optSearch').value.toLowerCase();
   const rows = optRows.filter(o=>o.name.toLowerCase().includes(q));
-  document.getElementById('optBody').innerHTML = rows.map(o=>`<tr><td style="width:180px"><b>${o.name}</b></td><td>${o.effect}</td></tr>`).join('');
+  document.getElementById('optBody').innerHTML = rows.map(o=>`<tr><td style="width:180px"><b>${o.name}</b></td><td>${o.effect}</td><td style="width:150px">${speedSelect(o.id, 'speed', o.speed, 'normal?')}</td></tr>`).join('');
+  wireSpeedSelects();
 }
