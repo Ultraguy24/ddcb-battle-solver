@@ -173,6 +173,14 @@ const App = {
     renderAll();
   },
 
+  // CPU model settings (see cpu.js). value: boolean for 'enabled', '' / '0' / '1' / '2' for the styles.
+  setCpuSetting(key, value){
+    if(key==='enabled') CPU_SETTINGS.enabled = !!value;
+    else CPU_SETTINGS[key] = (value===''||value==null) ? null : parseInt(value);
+    saveCpuSettings();
+    renderAttackPhase(document.getElementById('phasePanel'));
+  },
+
   lockMyAttack(){
     B.myLockedAtk = document.getElementById('myAtkPick').value;
     { const rec = App._lastAttackRec || null, nm = {o:'Circle', t:'Triangle', x:'Cross'};
