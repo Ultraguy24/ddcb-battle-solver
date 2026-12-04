@@ -422,7 +422,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Boost own Attack power +200.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 25,
@@ -949,7 +949,7 @@
     "xt": "none",
     "xspeed": null,
     "note": "Recover own HP by +200.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 56,
@@ -1158,7 +1158,7 @@
   {
     "id": 68,
     "type": "digimon",
-    "name": "SnowGaburimon",
+    "name": "SnowGoburimon",
     "lvl": "R",
     "sp": "Water",
     "hp": 770,
@@ -3774,7 +3774,7 @@
     "type": "option",
     "name": "Disrupt Ray",
     "effect": "Opponent's attack changes: Circle\u2192Triangle, Triangle\u2192X, X\u2192Circle.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 264,
@@ -3809,7 +3809,7 @@
     "type": "option",
     "name": "Attack Disk Triangle",
     "effect": "Own Triangle attack power is doubled.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 269,
@@ -3823,7 +3823,7 @@
     "type": "option",
     "name": "Defense Disk Circle",
     "effect": "Opponent's Circle attack power is 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 271,
