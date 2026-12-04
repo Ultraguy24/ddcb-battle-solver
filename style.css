@@ -252,3 +252,8 @@ table.db tr:hover td{background:#000080; color:#fff;}
 .check-row{display:flex;align-items:center;gap:7px;margin-top:8px;}
 .check-row input[type=checkbox]{width:auto;}
 .check-row label{margin:0;}
+
+.cpu-box{
+  background:#e8f0ff; border:2px solid; border-color:var(--highlight) var(--darkshadow) var(--darkshadow) var(--highlight);
+  color:#102a5c; padding:8px 10px; font-size:11px; margin-top:10px; line-height:1.6;
+}
