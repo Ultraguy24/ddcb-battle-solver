@@ -123,7 +123,7 @@
           <thead><tr>
             <th data-sort="id">#</th><th data-sort="name">Name</th><th data-sort="lvl">Lvl</th><th data-sort="sp">Specialty</th>
             <th data-sort="hp">HP</th><th data-sort="dp">DP</th><th data-sort="pp">+P</th>
-            <th data-sort="o">O</th><th data-sort="t">T</th><th data-sort="x">X</th><th>X-Effect</th><th></th>
+            <th data-sort="o">O</th><th data-sort="t">T</th><th data-sort="x">X</th><th>X-Effect</th><th title="Speed of the X-button effect: the game fixes it per effect; override only if you see otherwise">X speed</th><th title="Speed arrow on the Support effect: blue = fast (3), green = normal (2), red = slow (1). Faster effects activate first.">Support speed</th><th></th>
           </tr></thead>
           <tbody id="dbBody"></tbody>
         </table>
@@ -134,7 +134,13 @@
       <h2>▸ OPTION CARD REFERENCE (<span id="optCount">0</span>)</h2>
       <div class="small-note" style="margin-bottom:8px">Playable from hand as a Support Card this turn. Numeric effects (flat/attack-specific boosts, doubles, negations) are auto-recognized in the Live Battle tab; everything else is shown for your own judgment.</div>
       <input id="optSearch" placeholder="Search option cards...">
+      <div class="small-note" style="margin-top:6px">Speed = the arrow colour on the card\u2019s Support effect: <b>blue = fast (3)</b>, <b>green = normal (2)</b>, <b>red = slow (1)</b>. Faster effects take effect first. Leave it on \u201Cnormal?\u201D until you have seen the arrow \u2014 that is what the solver assumes.</div>
       <div class="db-scroll" style="margin-top:8px"><table class="db"><tbody id="optBody"></tbody></table></div>
+      <div style="margin-top:10px">
+        <button class="btn small secondary" id="exportSpeedsBtn">EXPORT MY SPEEDS</button>
+        <span class="small-note">Your speed entries live in this browser. Export them to keep them in <code>cards.json</code> (<code>node tools/apply-speeds.js speeds.json</code>).</span>
+        <textarea id="speedExport" rows="4" style="display:none;margin-top:6px" readonly></textarea>
+      </div>
     </div>
   </div>
   <div class="tabsection" id="tab-help">
@@ -176,6 +182,7 @@
 <script src="js/bout.js"></script>
 <script src="js/scoring.js"></script>
 <script src="js/advice.js"></script>
+<script src="js/cpu.js"></script>
 <script src="js/decks.js"></script>
 <script src="js/battlestate.js"></script>
 <script src="js/ui-battle.js"></script>
