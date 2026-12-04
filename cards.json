@@ -2904,7 +2904,7 @@
     "xt": "O to 0",
     "xspeed": 1,
     "note": "Own HP becomes same as opponent's.",
-    "speed": null
+    "speed": 2
   },
   {
     "id": 171,
