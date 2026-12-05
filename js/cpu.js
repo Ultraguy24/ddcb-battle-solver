@@ -80,6 +80,9 @@ function cpuSimulate(sit){
   if(!sit.selfActive || !sit.oppActive) return null;
   const selfChoice = sit.selfChoice==null ? 3 : sit.selfChoice, oppChoice = sit.oppChoice==null ? 3 : sit.oppChoice;
   const slot = (hand, i, played)=> i===4 ? (played || null) : ((hand||[])[i] || null);
+  // The game's simulation leaves the hands untouched when it "plays" a card, so the hand-size operand still counts it.
+  const filled = h=> (h||[]).filter(Boolean).length;
+  const simCounts = {hand:[filled(sit.selfHand), filled(sit.oppHand)], dp:[sit.selfDpCount||0, sit.oppDpCount||0]};
   const sims = [0,1,2].map(()=>({outcome:0, wins:0, losses:0, totalOwn:0, totalOpp:0, cards:[]}));
   for(let attack=0; attack<3; attack++){
     const sim = sims[attack];
@@ -95,7 +98,7 @@ function cpuSimulate(sit){
         const theirTags = cpuTags(theirs);
         for(let oppAttack=0; oppAttack<3; oppAttack++){
           const cell = computeCell(sit.selfActive, sit.oppActive, sit.selfHp, sit.oppHp, CPU_ATK[attack], CPU_ATK[oppAttack],
-                                   ownTags, theirTags, 0, !!sit.selfIsTurn, {choice:[selfChoice, oppChoice], quiet:true});
+                                   ownTags, theirTags, 0, !!sit.selfIsTurn, {choice:[selfChoice, oppChoice], quiet:true, counts:simCounts});
           const o = cell.myHpAfter, p = cell.oppHpAfter;
           row.damage[oppCard][oppAttack] = {own:o, opp:p};
           sim.totalOwn += o; sim.totalOpp += p;
@@ -272,26 +275,75 @@ function cpuChooseSupportWith(sit, sims, style, rand){
 }
 
 // ---- forecasts -------------------------------------------------------------------------------------------------
-// settings: { attackStyle: null|0|1|2, supportStyle: null|0|1|2 }
+// The CPU's style numbers are hidden, so every forecast is a MIXTURE over the three styles, weighted by what we have
+// learned about this opponent (see "learning" below). settings: { attackWeights:[w0,w1,w2], supportWeights:[...] },
+// or a fixed { attackStyle, supportStyle }; nothing given = uniform.
+const CPU_UNIFORM = [1/3, 1/3, 1/3];
+function cpuStyleWeights(fixed, weights){
+  if(fixed != null) return [0,1,2].map(i=> i===fixed ? 1 : 0);
+  return weights || CPU_UNIFORM;
+}
+function cpuAttackDistFor(sims, selfIsTurn, style){
+  const d = enumerateChoices(rand=> cpuChooseAttackWith(sims, selfIsTurn, style, rand));
+  return [d.get(0)||0, d.get(1)||0, d.get(2)||0];
+}
 function cpuAttackForecast(sit, settings){
   settings = settings || {};
   const sims = cpuSimulate(Object.assign({}, sit, {selfChoice:3, oppChoice:3, selfPlayed:null, oppPlayed:null}));
   if(!sims) return null;
-  const dist = enumerateChoices(rand=> cpuChooseAttackWith(sims, !!sit.selfIsTurn, settings.attackStyle, rand));
-  return {o:dist.get(0)||0, t:dist.get(1)||0, x:dist.get(2)||0, sims};
+  const w = cpuStyleWeights(settings.attackStyle, settings.attackWeights), out = [0,0,0];
+  [0,1,2].forEach(st=>{ if(!(w[st] > 0)) return; cpuAttackDistFor(sims, !!sit.selfIsTurn, st).forEach((p,i)=>{ out[i] += w[st]*p; }); });
+  return {o:out[0], t:out[1], x:out[2], sims};
 }
 // Distribution over what the CPU plays as support, given its (real) attack choice. sit.selfChoice must be 0/1/2.
 // Returns [{key:'card:2'|'none'|'gamble', card:<card|null>, p}] sorted by probability.
+function cpuSupportDistFor(sit, sims, style){
+  return enumerateChoices(rand=> cpuChooseSupportWith(sit, sims, style, rand));
+}
 function cpuSupportForecast(sit, settings){
   settings = settings || {};
   const sims = cpuSimulate(sit);
   if(!sims) return [];
-  const dist = enumerateChoices(rand=> cpuChooseSupportWith(sit, sims, settings.supportStyle, rand));
-  return [...dist.entries()].map(([key,p])=>({key, p, card: key.startsWith('card:') ? ((sit.selfHand||[])[+key.slice(5)]||null) : null}))
-                            .sort((a,b)=>b.p-a.p);
+  const w = cpuStyleWeights(settings.supportStyle, settings.supportWeights), mix = new Map();
+  [0,1,2].forEach(st=>{ if(!(w[st] > 0)) return; cpuSupportDistFor(sit, sims, st).forEach((p,key)=> mix.set(key, (mix.get(key)||0) + w[st]*p)); });
+  return [...mix.entries()].map(([key,p])=>({key, p, card: key.startsWith('card:') ? ((sit.selfHand||[])[+key.slice(5)]||null) : null}))
+                           .sort((a,b)=>b.p-a.p);
+}
+
+// ---- learning the opponent's hidden style numbers ------------------------------------------------------------------
+// Each CPU opponent deck has fixed attack / support "style" numbers (0-2) that we cannot see. After every bout we know
+// what the CPU really did, and the model can say exactly how likely that was under each style -- so a Bayesian update
+// sharpens the belief bout by bout, with no setup. Likelihoods are floored so one odd observation (a data typo, a hand
+// we mis-tracked) can never rule a style out for good.
+const CPU_LIK_FLOOR = 0.03;
+const cpuNormalize = a=>{ const t = a.reduce((x,y)=>x+y, 0); return t > 0 ? a.map(x=>x/t) : CPU_UNIFORM.slice(); };
+function cpuBayes(prior, lik){ return cpuNormalize(prior.map((p,i)=> p * Math.max(lik[i], CPU_LIK_FLOOR))); }
+function cpuNewBelief(){ return {attack:CPU_UNIFORM.slice(), support:CPU_UNIFORM.slice(), nAttack:0, nSupport:0}; }
+const CPU_BELIEFS = {};      // opponent name (lower case) -> belief, persisted
+
+function cpuBeliefKey(){ const n = (typeof B!=='undefined' && B.oppName || '').trim().toLowerCase(); return n || null; }
+function cpuBeliefFor(key){
+  if(key){ return CPU_BELIEFS[key] || (CPU_BELIEFS[key] = cpuNewBelief()); }
+  return B.cpuMatchBelief || (B.cpuMatchBelief = cpuNewBelief());      // no name given: learn for this match only
+}
+function cpuSettingsNow(){
+  const b = cpuBeliefFor(cpuBeliefKey());
+  return { attackStyle:CPU_SETTINGS.attackStyle, supportStyle:CPU_SETTINGS.supportStyle, attackWeights:b.attack, supportWeights:b.support };
+}
+// likelihood of the observed choice under each style, from the situation the CPU actually faced
+function cpuAttackLikelihoods(sit, actualIdx){
+  const sims = cpuSimulate(Object.assign({}, sit, {selfChoice:3, oppChoice:3, selfPlayed:null, oppPlayed:null}));
+  if(!sims) return null;
+  return [0,1,2].map(st=> cpuAttackDistFor(sims, !!sit.selfIsTurn, st)[actualIdx]);
+}
+function cpuSupportLikelihoods(sit, observedKey){
+  const sims = cpuSimulate(sit);
+  if(!sims) return null;
+  return [0,1,2].map(st=> cpuSupportDistFor(sit, sims, st).get(observedKey) || 0);
 }
 
 // ---- glue to the live battle state ------------------------------------------------------------------------------
+// attackStyle / supportStyle null = learn them automatically (recommended); a number forces that style
 const CPU_SETTINGS = { enabled:true, attackStyle:null, supportStyle:null };
 const CPU_ATK_IDX = {o:0, t:1, x:2};
 // The situation seen from the CPU's side. myPlayed = the support card I have committed (null if none yet).
@@ -304,7 +356,7 @@ function cpuSituationFromBattle(extra){
     selfPlayed:null, oppPlayed:null,
     selfIsTurn: B.turnPlayer!=='me',
     selfChoice:3, oppChoice:3,
-    selfWins:B.oppScore||0, oppWins:B.myScore||0,
+    selfWins:B.oppScore||0, oppWins:B.myScore||0, selfDpCount:B.oppDpCount||0, oppDpCount:B.myDpCount||0,
     selfDeckCount:null, oppTopCard:null
   }, extra);
 }
@@ -321,7 +373,7 @@ const fmtPct = p=> Math.round(p*100) + '%';
 // P(CPU attack) from the battle state; null when the model can't run.
 function cpuForecastNow(){
   if(!cpuModelUsable()) return null;
-  const f = cpuAttackForecast(cpuSituationFromBattle(), CPU_SETTINGS);
+  const f = cpuAttackForecast(cpuSituationFromBattle(), cpuSettingsNow());
   return f ? {o:f.o, t:f.t, x:f.x} : null;
 }
 
@@ -335,7 +387,7 @@ function cpuAttackPosterior(card, myAtk, myPlayed){
     if(!prior[b]) return;
     const sit = cpuSituationFromBattle({selfChoice:CPU_ATK_IDX[b], oppChoice:CPU_ATK_IDX[myAtk], oppPlayed:myPlayed||null,
                                         oppHand:(B.myHand||[]).filter(c=>c!==myPlayed).slice(0,4)});
-    const dist = cpuSupportForecast(sit, CPU_SETTINGS);
+    const dist = cpuSupportForecast(sit, cpuSettingsNow());
     let like = 0;
     dist.forEach(d=>{ if(card ? (d.card && (d.card===card || d.card.id===card.id)) : d.key==='none') like += d.p; });
     post[b] = prior[b] * like;
@@ -358,7 +410,7 @@ function rankSupportOptionsCpu(myCard, oppCard, myHp, oppHp, myAtk, myHand, iAmT
       const pb = atkProb[b]; if(!(pb > 0)) return;
       const sit = cpuSituationFromBattle({selfChoice:CPU_ATK_IDX[b], oppChoice:CPU_ATK_IDX[myAtk], oppPlayed:cand.card,
                                           oppHand:myHand.filter(c=>c!==cand.card).slice(0,4)});
-      const replies = cpuSupportForecast(sit, CPU_SETTINGS);
+      const replies = cpuSupportForecast(sit, cpuSettingsNow());
       replies.forEach(r=>{
         const cell = computeCell(myCard, oppCard, myHp, oppHp, myAtk, b, cand.tags, r.card ? cpuTags(r.card) : [], 0, iAmTurnPlayer);
         const w = pb * r.p, sc = cellScore(cell, st);
@@ -370,4 +422,52 @@ function rankSupportOptionsCpu(myCard, oppCard, myHp, oppHp, myAtk, myHand, iAmT
     return { id:cand.id, name:cand.name, partial:!!(cand.tags.unmodelled||[]).length, worst, mean, key:mean + worst*1e-6,
              swing: tot ? Math.round(mean) : 0, koMe: koMe/tot > 0.5, koOpp: koOpp/tot > 0.5, pKoOpp: tot ? koOpp/tot : 0, pKoMe: tot ? koMe/tot : 0, cpu:true };
   }).sort((x,y)=>y.key-x.key);
+}
+
+// ---- observing a finished bout ----------------------------------------------------------------------------------------
+// Call once per bout, BEFORE the hands / HP are updated. o = { oppAtk:'o'|'t'|'x', myAtk, mySupport: card | null | 'random',
+// oppSupport: B.oppSupportRevealed (card | null = none | {type:'unknown'} = it drew a random card) }.
+// Returns a small report (also what the log gets), or null when the model could not run.
+function cpuObserveBout(o){
+  if(!cpuModelUsable() || !o || !CPU_ATK_IDX.hasOwnProperty(o.oppAtk)) return null;
+  const belief = cpuBeliefFor(cpuBeliefKey()), report = {key:cpuBeliefKey(), before:{attack:belief.attack.slice(), support:belief.support.slice()}};
+  const four = h=> (h||[]).slice(0,4);
+  const cpuHand = four(B.oppHandAtSupport || B.oppHand);             // the hand it chose from (the played card is back in it)
+  const base = {selfHand:cpuHand};
+  // attack decision
+  const actualIdx = CPU_ATK_IDX[o.oppAtk];
+  const la = cpuAttackLikelihoods(cpuSituationFromBattle(base), actualIdx);
+  if(la){ belief.attack = cpuBayes(belief.attack, la); belief.nAttack++; report.attackLik = la; }
+  // support decision (needs to know which hand slot the card came from, and what the CPU saw of my play)
+  if(o.mySupport !== 'random' && CPU_ATK_IDX.hasOwnProperty(o.myAtk)){
+    let key = null;
+    const seen = o.oppSupport;
+    if(!seen) key = 'none';
+    else if(seen.type === 'unknown') key = 'gamble';
+    else { const i = cpuHand.findIndex(c=> c && (c===seen || (c._uid!=null && c._uid===seen._uid) || (c._uid==null && c.id===seen.id))); if(i >= 0) key = 'card:'+i; }
+    if(key){
+      const iCommittedFirst = B.turnPlayer !== 'me';                  // the non-turn player commits support first
+      const myPlayed = iCommittedFirst ? (o.mySupport || null) : null;
+      const sit = cpuSituationFromBattle(Object.assign({}, base, {selfChoice:actualIdx, oppChoice:CPU_ATK_IDX[o.myAtk], oppPlayed:myPlayed,
+        oppHand:(B.myHand||[]).filter(c=>c!==myPlayed).slice(0,4)}));
+      const ls = cpuSupportLikelihoods(sit, key);
+      if(ls){ belief.support = cpuBayes(belief.support, ls); belief.nSupport++; report.supportLik = ls; report.supportKey = key; }
+    }
+  }
+  report.after = {attack:belief.attack.slice(), support:belief.support.slice()};
+  if(cpuBeliefKey()) saveCpuBeliefs();
+  return report;
+}
+// What has been learned, in words (null until there is something to say)
+function cpuBeliefText(){
+  const b = cpuBeliefFor(cpuBeliefKey()), parts = [];
+  const best = (w, n, label)=>{
+    if(!n) return;
+    const i = w.indexOf(Math.max(...w)), pct = Math.round(w[i]*100);
+    parts.push(pct >= 60 ? `${label} style ${i} (${pct}% sure)` : `${label} style still unclear`);
+  };
+  // attack styles 0 and 1 behave identically, so only "2 or not" is ever learnable
+  if(b.nAttack){ const p2 = b.attack[2]; parts.push(p2 >= 0.6 ? `attack style 2 (${Math.round(p2*100)}% sure)` : (1-p2 >= 0.6 ? `attack style 0/1 (${Math.round((1-p2)*100)}% sure)` : 'attack style still unclear')); }
+  best(b.support, b.nSupport, 'support');
+  return parts.length ? `Learned so far (${Math.max(b.nAttack, b.nSupport)} bout${Math.max(b.nAttack, b.nSupport)===1?'':'s'}): ${parts.join(', ')}.` : null;
 }
