@@ -6,7 +6,8 @@ const B = {
   turnPlayer:'me',
   myActive:null, oppActive:null,
   myHp:0, oppHp:0,
-  myDpTotal:0, oppDpTotal:0,
+  oppName:'', cpuMatchBelief:null, oppHandAtSupport:null,   // opponent name (optional) + what the CPU model has learned this match / the CPU's hand before it played its support card
+  myDpTotal:0, oppDpTotal:0, myDpCount:0, oppDpCount:0,   // DP points / number of cards in the DP slot (the game discards ALL DP cards on a digivolve)
   myHand:[],
   oppHand:[],
   phase:'deckselect',
@@ -57,8 +58,8 @@ function stateSnapshot(){
   return {
     round:B.round, phase:B.phase, step:B.phase==='dp' ? B.dpStep : (B.phase==='attack' ? B.atkStep : null), turnPlayer:B.turnPlayer,
     score:{me:B.myScore, opp:B.oppScore},
-    me:{active:cardBrief(B.myActive), hp:B.myHp, dp:B.myDpTotal, hand:handBrief(B.myHand)},
-    opp:{active:cardBrief(B.oppActive), hp:B.oppHp, dp:B.oppDpTotal, hand:handBrief(B.oppHand)},
+    me:{active:cardBrief(B.myActive), hp:B.myHp, dp:B.myDpTotal, dpCards:B.myDpCount, hand:handBrief(B.myHand)},
+    opp:{active:cardBrief(B.oppActive), hp:B.oppHp, dp:B.oppDpTotal, dpCards:B.oppDpCount, hand:handBrief(B.oppHand)},
     deck: deck ? {name:deck.name, left:deckLeftMap()} : null
   };
 }
@@ -86,7 +87,8 @@ function newDuel(){
   Object.assign(B, {
     myScore:0, oppScore:0, round:1, turnPlayer:'me',
     myActive:null, oppActive:null, myHp:0, oppHp:0,
-    myDpTotal:0, oppDpTotal:0, myHand:[], oppHand:[], phase:'deckselect',
+    myDpTotal:0, oppDpTotal:0, myDpCount:0, oppDpCount:0, myHand:[], oppHand:[], phase:'deckselect',
+    oppName:'', cpuMatchBelief:null, oppHandAtSupport:null,
     atkStep:'pick', myLockedAtk:null, mySupportChoiceId:'', oppSupportRevealed:null,
     selectedDeckId:null, deckUsedThisMatch:{},
     log:[], events:[], matchWinner:null
