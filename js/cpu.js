@@ -316,19 +316,22 @@ function cpuSupportForecast(sit, settings){
 // sharpens the belief bout by bout, with no setup. Likelihoods are floored so one odd observation (a data typo, a hand
 // we mis-tracked) can never rule a style out for good.
 const CPU_LIK_FLOOR = 0.03;
+const cpuInformative = lik=> Math.max(...lik) - Math.min(...lik) > 1e-9;
 const cpuNormalize = a=>{ const t = a.reduce((x,y)=>x+y, 0); return t > 0 ? a.map(x=>x/t) : CPU_UNIFORM.slice(); };
 function cpuBayes(prior, lik){ return cpuNormalize(prior.map((p,i)=> p * Math.max(lik[i], CPU_LIK_FLOOR))); }
-function cpuNewBelief(){ return {attack:CPU_UNIFORM.slice(), support:CPU_UNIFORM.slice(), nAttack:0, nSupport:0}; }
+function cpuNewBelief(){ return {attack:CPU_UNIFORM.slice(), support:CPU_UNIFORM.slice(), place:CPU_UNIFORM.slice(), nAttack:0, nSupport:0, nPlace:0}; }
+function cpuUpgradeBelief(b){ if(!b.place){ b.place = CPU_UNIFORM.slice(); b.nPlace = 0; } return b; }
 const CPU_BELIEFS = {};      // opponent name (lower case) -> belief, persisted
 
 function cpuBeliefKey(){ const n = (typeof B!=='undefined' && B.oppName || '').trim().toLowerCase(); return n || null; }
 function cpuBeliefFor(key){
-  if(key){ return CPU_BELIEFS[key] || (CPU_BELIEFS[key] = cpuNewBelief()); }
-  return B.cpuMatchBelief || (B.cpuMatchBelief = cpuNewBelief());      // no name given: learn for this match only
+  if(key){ return cpuUpgradeBelief(CPU_BELIEFS[key] || (CPU_BELIEFS[key] = cpuNewBelief())); }
+  return cpuUpgradeBelief(B.cpuMatchBelief || (B.cpuMatchBelief = cpuNewBelief()));      // no name given: learn for this match only
 }
 function cpuSettingsNow(){
   const b = cpuBeliefFor(cpuBeliefKey());
-  return { attackStyle:CPU_SETTINGS.attackStyle, supportStyle:CPU_SETTINGS.supportStyle, attackWeights:b.attack, supportWeights:b.support };
+  return { attackStyle:CPU_SETTINGS.attackStyle, supportStyle:CPU_SETTINGS.supportStyle, placeStyle:CPU_SETTINGS.placeStyle,
+           attackWeights:b.attack, supportWeights:b.support, placeWeights:b.place };
 }
 // likelihood of the observed choice under each style, from the situation the CPU actually faced
 function cpuAttackLikelihoods(sit, actualIdx){
@@ -344,7 +347,7 @@ function cpuSupportLikelihoods(sit, observedKey){
 
 // ---- glue to the live battle state ------------------------------------------------------------------------------
 // attackStyle / supportStyle null = learn them automatically (recommended); a number forces that style
-const CPU_SETTINGS = { enabled:true, attackStyle:null, supportStyle:null };
+const CPU_SETTINGS = { enabled:true, attackStyle:null, supportStyle:null, placeStyle:null };
 const CPU_ATK_IDX = {o:0, t:1, x:2};
 // The situation seen from the CPU's side. myPlayed = the support card I have committed (null if none yet).
 function cpuSituationFromBattle(extra){
@@ -437,7 +440,7 @@ function cpuObserveBout(o){
   // attack decision
   const actualIdx = CPU_ATK_IDX[o.oppAtk];
   const la = cpuAttackLikelihoods(cpuSituationFromBattle(base), actualIdx);
-  if(la){ belief.attack = cpuBayes(belief.attack, la); belief.nAttack++; report.attackLik = la; }
+  if(la){ belief.attack = cpuBayes(belief.attack, la); if(cpuInformative(la)) belief.nAttack++; report.attackLik = la; }
   // support decision (needs to know which hand slot the card came from, and what the CPU saw of my play)
   if(o.mySupport !== 'random' && CPU_ATK_IDX.hasOwnProperty(o.myAtk)){
     let key = null;
@@ -451,7 +454,7 @@ function cpuObserveBout(o){
       const sit = cpuSituationFromBattle(Object.assign({}, base, {selfChoice:actualIdx, oppChoice:CPU_ATK_IDX[o.myAtk], oppPlayed:myPlayed,
         oppHand:(B.myHand||[]).filter(c=>c!==myPlayed).slice(0,4)}));
       const ls = cpuSupportLikelihoods(sit, key);
-      if(ls){ belief.support = cpuBayes(belief.support, ls); belief.nSupport++; report.supportLik = ls; report.supportKey = key; }
+      if(ls){ belief.support = cpuBayes(belief.support, ls); if(cpuInformative(ls)) belief.nSupport++; report.supportLik = ls; report.supportKey = key; }
     }
   }
   report.after = {attack:belief.attack.slice(), support:belief.support.slice()};
@@ -467,7 +470,92 @@ function cpuBeliefText(){
     parts.push(pct >= 60 ? `${label} style ${i} (${pct}% sure)` : `${label} style still unclear`);
   };
   // attack styles 0 and 1 behave identically, so only "2 or not" is ever learnable
-  if(b.nAttack){ const p2 = b.attack[2]; parts.push(p2 >= 0.6 ? `attack style 2 (${Math.round(p2*100)}% sure)` : (1-p2 >= 0.6 ? `attack style 0/1 (${Math.round((1-p2)*100)}% sure)` : 'attack style still unclear')); }
+  if(b.nAttack){ const p2 = b.attack[2]; parts.push(p2 >= 0.6 ? `attack style 2 (${Math.round(p2*100)}% sure)` : (1-p2 >= 0.8 ? `attack style 0/1 (${Math.round((1-p2)*100)}% sure)` : 'attack style still unclear')); }
   best(b.support, b.nSupport, 'support');
-  return parts.length ? `Learned so far (${Math.max(b.nAttack, b.nSupport)} bout${Math.max(b.nAttack, b.nSupport)===1?'':'s'}): ${parts.join(', ')}.` : null;
+  if(b.nPlace){ const p2 = b.place[2]; parts.push(p2 >= 0.6 ? `entry/DP style 2 (${Math.round(p2*100)}% sure)` : (1-p2 >= 0.8 ? `entry/DP style 0/1 (${Math.round((1-p2)*100)}% sure)` : 'entry style still unclear')); }
+  return parts.length ? `Learned so far (${Math.max(b.nAttack, b.nSupport, b.nPlace)} observation${Math.max(b.nAttack, b.nSupport, b.nPlace)===1?'':'s'}): ${parts.join(', ')}.` : null;
+}
+
+// ---- which Digimon the CPU enters with (KAW_chooseDigimonToPlace, kaw_cpu_placement.c) ------------------------------
+// A filter chain over its OWN hand -- it does not look at yours:
+//  1. a Partner card in hand is entered at once (first one by hand slot);
+//  2. otherwise the LOWEST level present (Rookie before Champion before Ultimate -- entering a Champion/Ultimate costs
+//     half / quarter stats, so it only happens with no Rookie);
+//  3. among those, style 0/1 narrow by: [Rookie] most same-specialty Armor-level cards in hand (a JP leftover that
+//     is almost always 0), most cards of that specialty left in its online deck, then cards WITHOUT a support effect;
+//     [Champion/Ultimate] fewest cards of that specialty left in its deck, then no support effect, then the highest
+//     DP cost; any tie is random. Style 2 picks at random.
+// We cannot see its online deck, so "how many of this specialty are left" is modelled as an unknown: each specialty in
+// the candidate set is equally likely to win that comparison. (The game also leaves its support-effect counter
+// uninitialised; it is treated as 0.)
+const CPU_PARTNER_IDS = new Set(PARTNER_CARD_IDS);
+function cpuPlacementWith(hand4, style, rand){
+  if(style == null) style = rand(3);
+  const slots = [0,1,2,3].map(i=> hand4[i] || null);
+  const isDigi = c=> !!c && c.type==='digimon';
+  const hasSupport = c=> { const t = effectText(c); return !!t && !/^none$/i.test(String(t).trim()); };
+  for(let level=0; level<4; level++){
+    if(!slots.some(c=> isDigi(c) && LVL_CODE[c.lvl]===level)) continue;
+    let cands = [];
+    for(let i=0;i<4;i++){
+      const c = slots[i]; if(!isDigi(c)) continue;
+      if(CPU_PARTNER_IDS.has(c.id)) return i;
+      if(LVL_CODE[c.lvl] !== level) continue;
+      cands.push({slot:i, sp:c.sp, dpCost:c.dp||0, supports:hasSupport(c)?1:0,
+                  levelCount: slots.filter(o=> isDigi(o) && o.sp===c.sp && LVL_CODE[o.lvl]===1).length});
+    }
+    if(cands.length === 0) return -1;
+    if(cands.length === 1) return cands[0].slot;
+    const keep = f=> { cands = cands.filter(f); };
+    const byDeck = ()=>{                                   // unknown deck counts: a random specialty group wins the comparison
+      const groups = [...new Set(cands.map(c=>c.sp))];
+      if(groups.length > 1){ const g = groups[rand(groups.length)]; keep(c=> c.sp===g); }
+    };
+    const noSupport = ()=>{ if(cands.some(c=>c.supports===0)) keep(c=> c.supports===0); };
+    if(level === 1) continue;                              // Armor level: the game has no rule for it here
+    if(style === 2) return cands[rand(cands.length)].slot;
+    if(style !== 0 && style !== 1) return -1;
+    if(level === 0){
+      const best = Math.max(...cands.map(c=>c.levelCount)); keep(c=> c.levelCount >= best);
+      if(cands.length === 1) return cands[0].slot;
+      byDeck(); if(cands.length === 1) return cands[0].slot;
+      noSupport(); if(cands.length === 1) return cands[0].slot;
+      return cands[rand(cands.length)].slot;
+    }
+    byDeck(); if(cands.length === 1) return cands[0].slot;
+    noSupport(); if(cands.length === 1) return cands[0].slot;
+    const best = Math.max(...cands.map(c=>c.dpCost)); keep(c=> c.dpCost >= best);
+    if(cands.length === 1) return cands[0].slot;
+    return cands[rand(cands.length)].slot;
+  }
+  return -1;
+}
+function cpuPlacementDistFor(hand4, style){
+  const d = enumerateChoices(rand=> cpuPlacementWith(hand4, style, rand));
+  return [0,1,2,3].map(i=> d.get(i)||0);
+}
+// [{slot, card, p}] sorted by probability, mixing over the learned place style
+function cpuPlacementForecast(hand, settings){
+  settings = settings || {};
+  const hand4 = (hand||[]).slice(0,4), w = cpuStyleWeights(settings.placeStyle, settings.placeWeights), out = [0,0,0,0];
+  [0,1,2].forEach(st=>{ if(!(w[st] > 0)) return; cpuPlacementDistFor(hand4, st).forEach((p,i)=>{ out[i] += w[st]*p; }); });
+  return out.map((p,slot)=>({slot, card:hand4[slot]||null, p})).filter(x=>x.card && x.p > 1e-9).sort((a,b)=>b.p-a.p);
+}
+// What the CPU will enter with, from the tracked hand (null when the model is off or nothing is known)
+function cpuPlacementForecastNow(){
+  if(!CPU_SETTINGS.enabled || !(B.oppHand||[]).some(c=>c && c.type==='digimon')) return null;
+  const f = cpuPlacementForecast(B.oppHand, cpuSettingsNow());
+  return f.length ? f : null;
+}
+// Learn from the CPU's real entry. Call BEFORE the card leaves the tracked hand.
+function cpuObservePlacement(rawCard){
+  if(!CPU_SETTINGS.enabled || !rawCard) return null;
+  const hand4 = (B.oppHand||[]).slice(0,4);
+  const slot = hand4.findIndex(c=> c && (c===rawCard || (c._uid!=null && c._uid===rawCard._uid) || (c._uid==null && c.id===rawCard.id)));
+  if(slot < 0) return null;
+  const belief = cpuBeliefFor(cpuBeliefKey());
+  const lik = [0,1,2].map(st=> cpuPlacementDistFor(hand4, st)[slot]);
+  belief.place = cpuBayes(belief.place, lik); if(cpuInformative(lik)) belief.nPlace++;
+  if(cpuBeliefKey()) saveCpuBeliefs();
+  return {slot, lik, after:belief.place.slice()};
 }
