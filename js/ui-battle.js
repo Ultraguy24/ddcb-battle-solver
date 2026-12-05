@@ -287,7 +287,7 @@ function renderDpPhase(el){
     wireSearchBox('oppEvoInput', {type:'digimon'}, (card)=>{
       B.oppActive = Object.assign({}, card); B.oppHp = card.hp;
       removeFromOppHand(card.id);
-      B.oppDpTotal = 0;
+      B.oppDpTotal = 0; B.oppDpCount = 0;
       document.getElementById('oppEvoInput').value = card.name;
       logEvent(`Opponent digivolved to ${card.name} (DP counter spent, reset to 0).`);
       logData('dp.digivolve', {who:'opp', via:'dp', to:cardBrief(card)});
@@ -310,7 +310,7 @@ function renderDpPhase(el){
 }
 
 function renderDpSacrificeStep(el, active, dpTotal){
-  const sacRanked = rankSacrificeOptions(active, dpTotal, B.myHand, B.myHp);
+  const sacRanked = rankSacrificeOptions(active, dpTotal, B.myHand, B.myHp, B.myDpCount);
   App._lastSacrifice = sacRanked.map(r=>({id:r.id, name:r.name, score:r.score}));
   el.innerHTML = `
     <h2>▸ DP PHASE — STEP 1/3: SACRIFICE</h2>
