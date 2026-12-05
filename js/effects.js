@@ -91,12 +91,16 @@ function parseEffectCondition(raw){
   if(m = /^own HP (?:is|are) less than (\d+)$/i.exec(c)) return {kind:'ownHpUnder', n:+m[1]};
   if(m = /^(?:opponent'?s|foe'?s) HP (?:is|are) more than (\d+)$/i.exec(c)) return {kind:'foeHpOver', n:+m[1]};
   if(m = /^(?:opponent'?s|foe'?s) HP (?:is|are) (\d+)\+$/i.exec(c)) return {kind:'foeHpAtLeast', n:+m[1]};
+  // hand / DP-slot sizes (game operands 21-24)
+  if(m = /^own cards in hand (?:is|are) (\d+) or more$/i.exec(c)) return {kind:'ownHandAtLeast', n:+m[1]};
+  if(m = /^(\d+) or less cards left in own hand$/i.exec(c)) return {kind:'ownHandAtMost', n:+m[1]};
+  if(m = /^(?:opponent|foe) has more than (\d+) cards in DP slot$/i.exec(c)) return {kind:'foeDpOver', n:+m[1]};
   return {kind:'unknown', text:c};
 }
 
-// x = {own, foe (cards), ownHp, foeHp, ownAtk, foeAtk} from the point of view of the
-// player whose support card carries the condition. Everything is checked against the
-// cards / HP / attacks as chosen, before any support effect in the bout changes them.
+// x = {own, foe (cards), ownHp, foeHp, ownAtk, foeAtk, ownHandCount, foeHandCount, ownDpCount, foeDpCount} from the
+// point of view of the player whose support card carries the condition. The engine builds x at the moment the
+// effect runs (see bout.js), so earlier effects in the same bout are already reflected.
 function conditionHolds(c, x){
   if(typeof c==='string') c = {kind:c};
   switch(c.kind){
@@ -117,6 +121,9 @@ function conditionHolds(c, x){
     case 'ownHpUnder':    return x.ownHp < c.n;
     case 'foeHpOver':     return x.foeHp > c.n;
     case 'foeHpAtLeast':  return x.foeHp >= c.n;
+    case 'ownHandAtLeast': return x.ownHandCount >= c.n;
+    case 'ownHandAtMost':  return x.ownHandCount <= c.n;
+    case 'foeDpOver':      return x.foeDpCount > c.n;
     default:              return false; // unknown conditions never fire
   }
 }
@@ -155,6 +162,15 @@ const EFFECT_RULES = [
   [rx(String.raw`boost (?:own )?{A} attack(?: power)? (?:by )?([+-]?\d+)`), m=>[{type:'boostOwnAttackSpecific', attack:wordToAtk(m[1]), amount:parseInt(m[2])}]],
   [rx(String.raw`(boost|lower|reduce) (?:own )?attack(?: power)? (?:by )?([+-]?)\s*(\d+)`), m=>[{type:'boostOwnAttack', amount:(/lower|reduce/i.test(m[1])||m[2]==='-'?-1:1)*parseInt(m[3])}]],
   [rx(String.raw`own {A} attack(?: power)? (?:is|are) doubled`),     m=>[{type:'doubleOwnAttack', attack:wordToAtk(m[1])}]],
+  // ---- effects that scale with hand size / DP slot / HP (game operands 21-24, register)
+  [rx(String.raw`add(?:ed)? number of cards in hand x(\d+) to own attack(?: power)?`),         m=>[{type:'boostOwnAttackPerCount', source:'hand', per:+m[1]}]],
+  [rx(String.raw`add(?:ed)? number of DP cards in DP slot x(\d+) to own attack(?: power)?`),   m=>[{type:'boostOwnAttackPerCount', source:'dp', per:+m[1]}]],
+  [rx(String.raw`add(?:ed)? number of DP cards in DP slot x(\d+) to own HP`),                  m=>[{type:'boostOwnHpPerCount', source:'dp', per:+m[1]}]],
+  [rx(String.raw`own attack(?: power)? (?:is|are) boosted by the number of own HP`),            ()=>[{type:'boostOwnAttackByHp'}]],
+  [rx(String.raw`copy opponent'?s attack power, HP,? and specialty`),                            ()=>[{type:'copyOppAttackToSelf'}, {type:'copyOppHpToSelf'}, {type:'copyOppSpecToSelf'}]],
+  // the discard itself is a clause the parser ignores; what it discarded sets the count ("register"): the source is filled in from the card text
+  [rx(String.raw`multiply (?:own )?attack(?: power)? by number (?:of discards|discarded)`),     ()=>[{type:'multiplyOwnAttackByCount', source:null, discard:true}]],
+  [rx(String.raw`recover HP, number of discards x(\d+)`),                                       m=>[{type:'healSelfPerCount', source:null, per:+m[1], discard:true}]],
   [rx(String.raw`own {A} attack(?: power)? (?:is|are) (tripled|halved)`), m=>[{type:'multiplyOwnAttack', attack:wordToAtk(m[1]), mult:/tripled/i.test(m[2])?3:0.5}]],
   [rx(String.raw`own attack(?: power)? (?:is|are) (doubled|tripled|halved)`), m=>[{type:'multiplyOwnAttack', mult:{doubled:2, tripled:3, halved:0.5}[m[1].toLowerCase()]}]],
   [rx(String.raw`own attack(?: power)? becomes (\d+)`),              m=>[{type:'setOwnAttack', value:+m[1]}]],
@@ -173,6 +189,7 @@ const EFFECT_RULES = [
   [rx(String.raw`\b(?:opponent'?s|his) attack(?: power)? (?:is|are) (doubled|tripled|halved)`), m=>[{type:'scaleOppAttack', mult:{doubled:2, tripled:3, halved:0.5}[m[1].toLowerCase()]}]],
   [rx(String.raw`opponent'?s attack changes`), ()=>[{type:'redirectOtherAttackValue', map:{o:'t', t:'x', x:'o'}}]], // Disrupt Ray: swaps only the damage NUMBER used, not the button pressed (confirmed by play)
   // ---- HP
+  [rx(String.raw`(?:^|[\s,.])attack(?: power)? (?:is|are) halved`),                          ()=>[{type:'multiplyOwnAttack', mult:0.5}]],   // bare form = own (opponent forms were consumed above)
   [rx(String.raw`both players'? HP are halved`),                     ()=>[{type:'halveSelfHp'}, {type:'halveOppHp'}]],
   [rx(String.raw`HP of both players are (\d+)`),                     m=>[{type:'setSelfHp', amount:+m[1]}, {type:'setOppHp', amount:+m[1]}]],
   [rx(String.raw`recover (?:foe'?s|opponent'?s) HP (?:by )?\+?(\d+)`), m=>[{type:'healOpp', amount:+m[1]}]],
@@ -248,6 +265,7 @@ function parseEffectTagsCached(text, fromOption){
     left.forEach(l=>tags.unmodelled.push(l));
   });
   dedupeCounterTags(tags);
+  tags.forEach(t=>{ if(t.source===null) t.source = /hand/i.test(text) && !/DP/i.test(text) ? 'hand' : 'dp'; });
   _effectParseCache.set(key, tags);
   return tags;
 }
@@ -257,5 +275,6 @@ function parseEffectTags(text, card){
   const shared = parseEffectTagsCached(text, !!(card && card.type==='option'));
   const out = shared.slice(); out.unmodelled = shared.unmodelled;
   out.speed = (card && validSpeed(card.speed)) || DEFAULT_SUPPORT_SPEED;
+  out.card = card || null;           // lets the engine take the played card out of the hand count
   return out;
 }
