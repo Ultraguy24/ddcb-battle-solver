@@ -222,14 +222,18 @@ function applyEntranceSelection(card){
 function renderEntrancePhase(el){
   const isMe = B.turnPlayer==='me';
   const oppKnown = isMe ? B.oppActive : null;
-  const ranked = isMe ? rankEntranceCandidates(B.myHand, oppKnown, B.oppHp, B.myDpTotal) : [];
+  const placeFc = cpuPlacementForecastNow();           // what the CPU is expected to enter with (null when the model is off)
+  const useFc = isMe && !oppKnown && placeFc;
+  const ranked = isMe ? rankEntranceCandidates(B.myHand, oppKnown, B.oppHp, B.myDpTotal, useFc ? placeFc : null) : [];
+  const fcLine = placeFc ? placeFc.map(f=>`<b>${f.card.name}</b> ${fmtPct(f.p)}`).join(' \u00B7 ') : '';
   if(isMe) App._lastEntrance = ranked.map(r=>({uid:r.card._uid||r.card.id, id:r.card.id, name:r.card.name, heuristic:r.heuristic, score:r.matchupVal, key:r.matchupKey==null?null:Math.round(r.matchupKey), swing:r.matchupSwing, koMe:r.matchupKoMe, koOpp:r.matchupKoOpp, route:r.path}));
 
   el.innerHTML = `
     <h2>▸ PREP PHASE: ENTRANCE (${isMe?'YOUR':"OPPONENT'S"} TURN)</h2>
     <div class="small-note">Entering directly with a Champion or Ultimate (instead of digivolving up later) halves its HP and all three attacks.</div>
+    ${placeFc && (useFc || !isMe) ? `<div class="cpu-box"><b>CPU entry forecast:</b> ${fcLine}<div class="small-note" style="margin-top:4px">From the game's own placement rule: a Partner card first, else its lowest-level Digimon, with ties broken by factors it can see and we can't (its remaining deck).</div>${!isMe ? `<div style="margin-top:6px">${placeFc.map(f=>`<button class="btn small secondary" onclick="App.pickForecastEntrance('${f.card._uid||f.card.id}')">IT ENTERED WITH ${f.card.name.toUpperCase()}</button>`).join(' ')}</div>` : ''}</div>` : ''}
     ${isMe ? `
-      <label>RECOMMENDED PICKS FROM YOUR HAND ${oppKnown ? '(real matchup vs '+oppKnown.name+')' : '(no opponent active known yet — heuristic ranking on HP/damage/effect quality)'}</label>
+      <label>RECOMMENDED PICKS FROM YOUR HAND ${oppKnown ? '(real matchup vs '+oppKnown.name+')' : (useFc ? '(matchup against the CPU\u2019s predicted entry)' : '(no opponent active known yet — heuristic ranking on HP/damage/effect quality)')}</label>
       ${ranked.length ? ranked.map((r,i)=>`
         <div class="suggestion-rank ${i===0?'top':''}">
           <span>
