@@ -115,7 +115,8 @@ function adviceHtml(adv, holdLabel){
   return `<div class="reason">${head}${adv.text}</div>`;
 }
 
-function rankEntranceCandidates(hand, oppActive, oppHp, dp){
+// oppForecast (optional): [{card, p}] -- what the CPU is predicted to enter with when it has not entered yet.
+function rankEntranceCandidates(hand, oppActive, oppHp, dp, oppForecast){
   if(dp==null) dp = (typeof B!=='undefined' && B) ? (B.myDpTotal||0) : 0;
   const candidates = hand.filter(c=>c.type==='digimon').map(c=>adjustForEntrance(c));
   return candidates.map(card=>{
@@ -127,6 +128,17 @@ function rankEntranceCandidates(hand, oppActive, oppHp, dp){
     if(oppActive){
       const grid = computeMatrix(card, oppActive, card.hp, (oppHp!=null?oppHp:oppActive.hp), [], 0, true);
       mu = maximin(grid); matchupVal = mu.bestVal; matchupKey = mu.bestKey + path.value*PATH_SWING;
+    } else if(oppForecast && oppForecast.length){
+      // no opponent in the slot yet: average the matchup over what the CPU is predicted to enter with
+      let val = 0, key = 0, top = null;
+      oppForecast.forEach(f=>{
+        const o = adjustForEntrance(f.card);
+        const m = maximin(computeMatrix(card, o, card.hp, o.hp, [], 0, true));
+        val += f.p*m.bestVal; key += f.p*m.bestKey;
+        if(!top || f.p > top.p) top = {p:f.p, m};
+      });
+      mu = Object.assign({}, top.m, {bestVal:val, bestKey:key});
+      matchupVal = val; matchupKey = key + path.value*PATH_SWING;
     }
     const avgAtk = avgAtkOf(card);
     const heuristic = Math.round(card.hp/10 + avgAtk/5 + eff.score + path.value);
@@ -190,10 +202,15 @@ function randomCardExpectedValue(myCard, oppCard, myHp, oppHp, fixedA, oppSuppor
 }
 
 
-// Armor Digivolve (manual p.11 / p.14): a Rookie PARTNER with Digi-Eggs, done in the
-// Preparation Phase. It costs no DP, but is not available to a non-partner or a C/U Digimon.
+// Armor Digivolve (manual p.11 / p.14; table from the decomp, card_db.c): a Rookie PARTNER in the battle slot can
+// Armor-digivolve, in the Preparation Phase and without DP, into ITS OWN armors only -- the specialty need not match
+// (Veemon reaches the Darkness Raidramon). Game card ids == cards.json ids.
+const PARTNER_CARD_IDS  = [0xAF, 0xB6, 0xBE, 0xB8, 0xB7, 0xBB];        // Veemon, Hawkmon, Armadillomon, Gatomon, Patamon, Wormmon
+const PARTNER_ARMOR_IDS = [[0xAC,0xB9,0xAD], [0xB3,0xBC], [0xBD,0xB0], [0xB5,0xB2], [0xB4,0xAE], [0xBA,0xB1]];
 function armorDigivolveAllowed(myCard, armorCard){
-  return !!myCard.isPartner && myCard.lvl==='R' && !!armorCard.isPartner;
+  if(myCard.lvl !== 'R') return false;
+  const i = PARTNER_CARD_IDS.indexOf(myCard.id);
+  return i >= 0 && PARTNER_ARMOR_IDS[i].includes(armorCard.id);
 }
 
 // Digivolve rules, from the decompiled KAW_checkDigivolveTarget. Level codes in the game are
@@ -225,17 +242,16 @@ function digivolveTargets(mode, active, dp, hand, opts){
   });
 }
 
-// The planner's two entry points: a normal digivolve (plus the Armor Digivolve a Rookie Partner
-// can do) and a Speed-Digivolve. The other option cards are in digivolveTargets() but are not
-// wired into the DP planner yet.
+// The planner's two entry points: a normal digivolve (plus the Armor Digivolve a Rookie Partner can do) and a
+// Speed-Digivolve. The other option cards are in digivolveTargets() but are not wired into the DP planner yet.
 function digivolveOptions(myCard, myDp, hand){
-  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && c.sp===myCard.sp && armorDigivolveAllowed(myCard, c));
+  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && armorDigivolveAllowed(myCard, c));
   return digivolveTargets('normal', myCard, myDp, hand).concat(armor);
 }
 // Speed Digivolve: same specialty/level-step requirement as a normal digivolve, but ignores the DP cost.
 // Pass {penalized:true} for a Digimon that entered at half / quarter power -- the game refuses it then.
 function speedDigivolveOptions(myCard, hand, opts){
-  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && c.sp===myCard.sp && armorDigivolveAllowed(myCard, c));
+  const armor = hand.filter(c=> c.type==='digimon' && c.lvl==='A' && armorDigivolveAllowed(myCard, c));
   return digivolveTargets('speed', myCard, 0, hand, opts).concat(armor);
 }
 function hasSpeedDigivolveCard(hand){
