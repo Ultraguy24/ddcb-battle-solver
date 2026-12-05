@@ -60,6 +60,12 @@ const App = {
     applyEntranceSelection(card);
   },
 
+  // One-click: the CPU entered with a card from its forecast (fills the entrance form, then CONFIRM)
+  pickForecastEntrance(uid){
+    const card = findInHand(B.oppHand, uid);
+    if(card) applyEntranceSelection(card);
+  },
+
   confirmEntrance(){
     const picked = App._entrancePicked;
     if(!picked){ alert('Pick a Digimon first.'); return; }
@@ -68,6 +74,9 @@ const App = {
       B.myActive = picked.adjusted; B.myHp = picked.adjusted.hp;
       logEvent(`You enter with ${picked.adjusted.name}${picked.adjusted._entryPenalty?' ('+(picked.adjusted._entryPenalty==='quarter'?'1/4':'1/2')+' stats on entry)':''}.`);
     } else {
+      let placeLearn = null;
+      try{ placeLearn = cpuObservePlacement(picked.raw); }catch(e){ console.error('CPU placement learning failed:', e); }
+      if(placeLearn) logData('cpu.observePlacement', placeLearn);
       removeFromOppHand(picked.raw._uid||picked.raw.id);
       B.oppActive = picked.adjusted; B.oppHp = picked.adjusted.hp;
       logEvent(`Opponent enters with ${picked.adjusted.name}.`);
