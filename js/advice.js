@@ -275,8 +275,14 @@ function urgencyMultiplier(myHp, myMaxHp){
   return 1.0;
 }
 
-function rankSacrificeOptions(myActive, myDpTotal, hand, myHp){
-  const digimonCandidates = hand.filter(c=>c.type==='digimon');
+// DP rules from the decompilation (sumDigivolvePoints / KAW_chargeDpCard): the DP slot holds at most 8 cards and
+// the US game caps the DP total at 90, so anything sacrificed beyond that is wasted.
+const DP_CAP = 90, DP_SLOTS = 8;
+const addDp = (total, pp)=> Math.min(DP_CAP, (total||0) + (pp||0));
+
+function rankSacrificeOptions(myActive, myDpTotal, hand, myHp, myDpCount){
+  const slotFull = (myDpCount||0) >= DP_SLOTS;
+  const digimonCandidates = slotFull ? [] : hand.filter(c=>c.type==='digimon');
   const results = [];
   const baselineEvo = myActive ? digivolveOptions(myActive, myDpTotal, hand) : [];
   const urgency = myActive ? urgencyMultiplier(myHp, myActive.hp) : 1;
@@ -294,11 +300,13 @@ function rankSacrificeOptions(myActive, myDpTotal, hand, myHp){
       (standStillPenalty ? `No eligible digivolve targets, and your HP is low enough that staying put carries real risk (${standStillPenalty} for doing nothing).` : `No eligible digivolve targets yet at your current ${myDpTotal} DP.`),
     score: standStillPenalty
   });
+  if(slotFull) results[0].note = `Your DP slot is full (${DP_SLOTS} cards) -- nothing more can be sacrificed. ` + results[0].note;
 
   digimonCandidates.forEach(card=>{
     const uid = String(card._uid||card.id);
     const remainingHand = hand.filter(c=>String(c._uid||c.id)!==uid);
-    const newDp = myDpTotal + (card.pp||0);
+    const newDp = addDp(myDpTotal, card.pp);
+    const wasted = newDp === myDpTotal;                       // already at the cap: this card adds nothing
     const beforeEvo = myActive ? digivolveOptions(myActive, myDpTotal, remainingHand) : [];
     const afterEvo = myActive ? digivolveOptions(myActive, newDp, remainingHand) : [];
     const newlyUnlocked = afterEvo.filter(e=>!beforeEvo.some(b=>String(b.id)===String(e.id)));
@@ -308,7 +316,7 @@ function rankSacrificeOptions(myActive, myDpTotal, hand, myHp){
     const pathAfter = digivolvePath(myActive, remainingHand, newDp);
     const pathDelta = pathAfter.value - pathNow.value; // up when the DP closes the gap, down when this card IS the route up
     let score = -cost + pathDelta;
-    let note = `+${card.pp||0} DP (would bring your total to ${newDp}).`;
+    let note = wasted ? `Your DP is already at the ${DP_CAP} cap, so this adds nothing.` : `+${newDp-myDpTotal} DP (would bring your total to ${newDp}${newDp-myDpTotal < (card.pp||0) ? `, capped at ${DP_CAP}` : ''}).`;
     if(!canUseDp){
       score -= 5;
       note += ' Your active is already Ultimate, so banked DP has nowhere to go.';
@@ -316,7 +324,7 @@ function rankSacrificeOptions(myActive, myDpTotal, hand, myHp){
       score += 200;
       note += ` Unlocks digivolving into ${newlyUnlocked.map(e=>e.name).join(', ')} THIS turn.`;
     } else {
-      const bonus = Math.round(bankingBonus(myDpTotal, card.pp||0) * urgency);
+      const bonus = wasted ? 0 : Math.round(bankingBonus(myDpTotal, newDp-myDpTotal) * urgency);
       if(bonus>0){
         score += bonus;
         note += urgency>1
