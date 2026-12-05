@@ -6,20 +6,29 @@ function renderAttackPhase(el){
   try{ renderAttackPhaseInner(el); } finally { applyCpuWeights(null); }
 }
 
-// Small box: the forecast plus the model's settings.
+// Small box: the forecast plus what the model has learned about this opponent.
 function cpuBoxHtml(title, odds, extra){
   const lab = {o:'Circle', t:'Triangle', x:'Cross'};
-  const sel = (key, v)=> `<option value="" ${v==null?'selected':''}>unknown (average)</option>` + [0,1,2].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('');
+  const sel = (v)=> `<option value="" ${v==null?'selected':''}>auto (recommended)</option>` + [0,1,2].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('');
+  const learned = CPU_SETTINGS.enabled ? cpuBeliefText() : null;
+  const names = Object.keys(CPU_BELIEFS).map(n=>`<option value="${n}">`).join('');
   return `
     <div class="cpu-box">
       ${CPU_SETTINGS.enabled && odds ? `<b>${title}</b> ${['o','t','x'].map(a=>`${lab[a]} <b>${fmtPct(odds[a])}</b>`).join(' \u00B7 ')}${extra||''}` : '<b>CPU model off</b> \u2014 assuming the opponent picks whatever is worst for you.'}
-      <details style="margin-top:6px"><summary class="small-note" style="cursor:pointer">CPU model settings</summary>
+      ${CPU_SETTINGS.enabled ? `<div class="small-note" style="margin-top:4px">${learned || 'Each CPU opponent has hidden habits. The model learns them automatically after every bout \u2014 until then it averages over the possibilities, so the forecast sharpens as the match goes on.'}</div>` : ''}
+      <details style="margin-top:6px"><summary class="small-note" style="cursor:pointer">CPU model options</summary>
         <div class="check-row"><input type="checkbox" id="cpuEnabled" ${CPU_SETTINGS.enabled?'checked':''} onchange="App.setCpuSetting('enabled', this.checked)"><label for="cpuEnabled">Predict the CPU opponent with the game\u2019s own AI logic (turn off when playing a person)</label></div>
-        <div class="grid3" style="margin-top:6px">
-          <div><label>CPU ATTACK STYLE</label><select onchange="App.setCpuSetting('attackStyle', this.value)">${sel('attackStyle', CPU_SETTINGS.attackStyle)}</select></div>
-          <div><label>CPU SUPPORT STYLE</label><select onchange="App.setCpuSetting('supportStyle', this.value)">${sel('supportStyle', CPU_SETTINGS.supportStyle)}</select></div>
+        <div style="margin-top:6px"><label>OPPONENT NAME (optional)</label>
+          <input list="oppNameList" value="${(B.oppName||'').replace(/"/g,'&quot;')}" placeholder="e.g. the arena opponent\u2019s name" onchange="App.setOppName(this.value)" style="max-width:260px">
+          <datalist id="oppNameList">${names}</datalist>
+          <button class="btn small secondary" onclick="App.resetCpuBelief()">FORGET WHAT WAS LEARNED</button>
+          <div class="small-note">Optional: with a name, what the model learns about that opponent is remembered for your next match against it.</div>
         </div>
-        <div class="small-note" style="margin-top:4px">The styles are per-opponent values hidden in the game data. If you notice an opponent always takes the same kind of line, try each value and keep the one that predicts it. \u201Cunknown\u201D averages over all three.</div>
+        <div class="grid3" style="margin-top:6px">
+          <div><label>FORCE ATTACK STYLE</label><select onchange="App.setCpuSetting('attackStyle', this.value)">${sel(CPU_SETTINGS.attackStyle)}</select></div>
+          <div><label>FORCE SUPPORT STYLE</label><select onchange="App.setCpuSetting('supportStyle', this.value)">${sel(CPU_SETTINGS.supportStyle)}</select></div>
+        </div>
+        <div class="small-note" style="margin-top:4px">Leave both on auto unless you know better.</div>
       </details>
     </div>`;
 }
