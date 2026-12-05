@@ -67,7 +67,10 @@ function boutValueForMe(r){ return (r.koOpp?1e6:0) - (r.koMe?1e6:0) + (r.myDmg -
 // opts (optional): { choice:[mine, theirs], quiet:true }  -- used by the CPU model (cpu.js).
 //   choice: the attack CHOICE each side has really made (0/1/2, or 3 = not chosen yet), which is what
 //           X-button abilities key on; `a`/`b` then only say which damage number is used. Default: same as a/b.
-//   quiet:  the game's "simulation" mode: forcing / redirecting an attack changes the number used but not the choice.
+//   quiet:  the game's "simulation" mode: forcing / redirecting an attack changes the number used but not the choice
+//           and discards do not happen.
+//   counts: { hand:[mine, theirs], dp:[mine, theirs] } -- cards in hand / DP slot as the effects see them. Default: read
+//           from the live battle state B, minus the support card being played (it has already left the hand).
 function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSupportTags, hiddenBuffer, iAmTurnPlayer, opts){
   if(iAmTurnPlayer===undefined || iAmTurnPlayer===null){
     // Turn player unknown: assume the seating that is worse for me.
@@ -77,6 +80,13 @@ function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSuppo
   }
   hiddenBuffer = hiddenBuffer || 0; opts = opts || {};
   const quiet = !!opts.quiet;
+  const inList = (list, card)=> !!card && (list||[]).some(c=> c===card || (c._uid!=null && c._uid===card._uid));
+  const defCount = (list, tags)=> Math.max(0, (list||[]).length - (inList(list, tags.card) ? 1 : 0));
+  const cnt = opts.counts || (typeof B !== 'undefined' ? {
+    hand:[defCount(B.myHand, mySupportTags||[]), defCount(B.oppHand, oppSupportTags||[])],
+    dp:[B.myDpCount||0, B.oppDpCount||0] } : {hand:[0,0], dp:[0,0]});
+  const counts = { hand:cnt.hand.slice(), dp:cnt.dp.slice() };
+  const countOf = (source, s)=> counts[source==='hand' ? 'hand' : 'dp'][s];
   const cards = [myCard, oppCard];                       // side 0 = me, side 1 = opponent
   const tagLists = [mySupportTags||[], oppSupportTags||[]];
   const S = {
@@ -93,7 +103,8 @@ function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSuppo
   const who = s=> s===0 ? 'your' : "opponent's";
   const withSpec = s=> S.spec[s]===cards[s].sp ? cards[s] : Object.assign({}, cards[s], {sp:S.spec[s]});
   const condCtx = s=> ({own:withSpec(s), foe:withSpec(1-s), ownHp:S.hp[s], foeHp:S.hp[1-s],
-                        ownAtk:ATK_KEYS[S.used[s]], foeAtk:ATK_KEYS[S.used[1-s]]});
+                        ownAtk:ATK_KEYS[S.used[s]], foeAtk:ATK_KEYS[S.used[1-s]],
+                        ownHandCount:counts.hand[s], foeHandCount:counts.hand[1-s], ownDpCount:counts.dp[s], foeDpCount:counts.dp[1-s]});
   const slotsOf = atk=> atk ? [ATK_IDX[atk]] : [0,1,2];
   const setHp = (s, v)=>{ S.hp[s] = Math.max(0, Math.min(STAT_CAP, v)); };
 
@@ -124,6 +135,14 @@ function computeCell(myCard, oppCard, myHp, oppHp, a, b, mySupportTags, oppSuppo
       case 'multiplyOwnAttack':      slots.forEach(k=>{ S.dmg[s][k] = scaleValue(S.dmg[s][k], t.mult); }); break;
       case 'setOwnAttack':           [0,1,2].forEach(k=>{ S.dmg[s][k] = t.value; }); break;
       case 'zeroOwnAttack':          slots.forEach(k=>{ S.dmg[s][k] = 0; }); S.noBuf[s] = true; break;
+      // --- scaling with hand size / DP slot / HP (operands evaluated now); discards only really happen outside the simulation
+      case 'boostOwnAttackPerCount': { const n = countOf(t.source, s) * t.per; [0,1,2].forEach(k=>{ S.dmg[s][k] = capAdd(S.dmg[s][k], n); }); break; }
+      case 'boostOwnHpPerCount':     { const before = S.hp[s]; setHp(s, capAdd(S.hp[s], countOf(t.source, s) * t.per)); heal[s] += S.hp[s]-before; hpNotes.push(`${who(s)} HP +${S.hp[s]-before}`); break; }
+      case 'boostOwnAttackByHp':     [0,1,2].forEach(k=>{ S.dmg[s][k] = capAdd(S.dmg[s][k], S.hp[s]); }); break;
+      case 'copyOppAttackToSelf':    [0,1,2].forEach(k=>{ S.dmg[s][k] = S.dmg[o][k]; }); break;
+      case 'copyOppSpecToSelf':      S.spec[s] = S.spec[o]; break;
+      case 'multiplyOwnAttackByCount': { const n = countOf(t.source, s); [0,1,2].forEach(k=>{ S.dmg[s][k] = capMul(S.dmg[s][k], n); }); if(t.discard && !quiet) counts[t.source==='hand'?'hand':'dp'][s] = 0; break; }
+      case 'healSelfPerCount':       { const n = countOf(t.source, s), before = S.hp[s]; setHp(s, capAdd(S.hp[s], n * t.per)); heal[s] += S.hp[s]-before; hpNotes.push(`you recovered ${S.hp[s]-before} HP`.replace('you', s===0?'you':'opponent')); if(t.discard && !quiet) counts[t.source==='hand'?'hand':'dp'][s] = 0; break; }
       case 'ownAttackEqualsHp':      // evaluated NOW, from the HP at this point of the effect order (not at strike time)
         slots.forEach(k=>{ S.dmg[s][k] = S.hp[s]; });
         if(t.thenHalve){ setHp(s, gameDiv(S.hp[s], 2)); halved[s] = true; }
