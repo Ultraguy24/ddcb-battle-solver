@@ -1629,7 +1629,7 @@
     "xt": "none",
     "xspeed": null,
     "note": "If own level is R, boost own attack power +300.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 96,
@@ -2819,7 +2819,7 @@
     "xt": "none",
     "xspeed": null,
     "note": "If 1 or less cards left in own hand, opponent's attack power goes to 0.",
-    "speed": null
+    "speed": 1
   },
   {
     "id": 166,
