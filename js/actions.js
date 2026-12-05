@@ -84,7 +84,7 @@ const App = {
     if(!id){ logEvent('You chose not to sacrifice this turn.'); logData('dp.sacrifice', {who:'me', card:null, advisor:adv, followed:adv&&adv.length ? adv[0].id==='' : null}); B.dpStep = 'digivolve'; renderAll(); return; }
     const card = findInHand(B.myHand, id);
     if(!card) return;
-    B.myDpTotal += (card.pp||0);
+    B.myDpTotal = addDp(B.myDpTotal, card.pp); B.myDpCount++;
     removeFromHand(card._uid||card.id);
     logEvent(`You sacrificed ${card.name} for +${card.pp||0} DP (total ${B.myDpTotal}).`);
     logData('dp.sacrifice', {who:'me', card:{id:card.id, name:card.name}, gain:card.pp||0, dpTotal:B.myDpTotal, advisor:adv, followed:adv&&adv.length ? String(adv[0].id)===String(card._uid||card.id) : null});
@@ -100,7 +100,7 @@ const App = {
     if(selectId){
       const card = findInHand(B.oppHand, selectId);
       if(card){
-        B.oppDpTotal += (card.pp||0);
+        B.oppDpTotal = addDp(B.oppDpTotal, card.pp); B.oppDpCount++;
         removeFromOppHand(card._uid||card.id);
         logEvent(`Opponent sacrificed ${card.name} for +${card.pp||0} DP (total ${B.oppDpTotal}).`);
         logData('dp.sacrifice', {who:'opp', card:{id:card.id, name:card.name}, gain:card.pp||0, dpTotal:B.oppDpTotal});
@@ -114,7 +114,7 @@ const App = {
     let label = nameVal || 'a card';
     if(nameVal){ const oc = findCardByName(nameVal); if(oc) gain = oc.pp||0; removeFromOppHand(oc ? oc.id : ''); }
     if(gain>0 || nameVal){
-      B.oppDpTotal += gain;
+      B.oppDpTotal = addDp(B.oppDpTotal, gain); B.oppDpCount++;
       logEvent(`Opponent sacrificed ${label} for +${gain} DP (total ${B.oppDpTotal}).`);
       logData('dp.sacrifice', {who:'opp', card:{name:label}, gain, dpTotal:B.oppDpTotal});
     }
@@ -127,7 +127,7 @@ const App = {
     removeFromOppHand(card._uid||card.id);
     B.oppActive = Object.assign({}, card);
     B.oppHp = card.hp;
-    B.oppDpTotal = 0;
+    B.oppDpTotal = 0; B.oppDpCount = 0;
     logEvent(`Opponent digivolved to ${card.name} (DP counter spent, reset to 0).`);
     logData('dp.digivolve', {who:'opp', via:'dp', to:cardBrief(card)});
     renderAll();
@@ -140,7 +140,7 @@ const App = {
     const from = cardBrief(B.myActive), hpBefore = B.myHp, dpBefore = B.myDpTotal;
     B.myActive = Object.assign({}, card);
     B.myHp = card.hp;
-    B.myDpTotal = 0;
+    B.myDpTotal = 0; B.myDpCount = 0;
     logEvent(`You digivolved to ${card.name} (DP counter spent, reset to 0).`);
     logData('dp.digivolve', {who:'me', via:'dp', from, to:cardBrief(card), hp:{before:hpBefore, after:B.myHp}, dp:{before:dpBefore, after:0}, advice:App._lastDigivolveAdvice||null});
     B.dpStep = 'speedDigivolve';
@@ -173,6 +173,20 @@ const App = {
     renderAll();
   },
 
+  // Optional: naming the opponent lets the model remember what it learned about that CPU between matches.
+  setOppName(name){
+    name = (name||'').trim(); const oldKey = cpuBeliefKey();
+    B.oppName = name;
+    const key = cpuBeliefKey();
+    if(key && !oldKey && !CPU_BELIEFS[key] && B.cpuMatchBelief){ CPU_BELIEFS[key] = B.cpuMatchBelief; }   // keep what this match already taught it
+    if(key) saveCpuBeliefs();
+    renderAttackPhase(document.getElementById('phasePanel'));
+  },
+  resetCpuBelief(){
+    const key = cpuBeliefKey();
+    if(key){ delete CPU_BELIEFS[key]; saveCpuBeliefs(); } else B.cpuMatchBelief = null;
+    renderAttackPhase(document.getElementById('phasePanel'));
+  },
   // CPU model settings (see cpu.js). value: boolean for 'enabled', '' / '0' / '1' / '2' for the styles.
   setCpuSetting(key, value){
     if(key==='enabled') CPU_SETTINGS.enabled = !!value;
@@ -204,6 +218,7 @@ const App = {
     logData('attack.oppSupport', {timing:'before mine', card:card?{id:card.id, name:card.name, type:card.type}:null});
     if(card){
       logEvent(`Opponent's support: ${card.name}.`);
+      B.oppHandAtSupport = B.oppHand.slice();
       if(selectId!=='__random__') removeFromOppHand(card._uid||card.id);
     }
     App._pendingOppSupportCard = null;
@@ -236,6 +251,7 @@ const App = {
     logData('attack.oppSupport', {timing:'after mine', card:card?{id:card.id, name:card.name, type:card.type}:null});
     if(card){
       logEvent(`Opponent's support (reacting to yours): ${card.name}.`);
+      B.oppHandAtSupport = B.oppHand.slice();
       if(selectId!=='__random__') removeFromOppHand(card._uid||card.id);
     }
     App._pendingOppSupportCard = null;
@@ -291,6 +307,13 @@ const App = {
       }
     }
 
+    // Teach the CPU model what this opponent really did (skipped when its attack was not seen).
+    let cpuLearn = null;
+    if(oppAtkEntered !== '__unknown__'){
+      try{ cpuLearn = cpuObserveBout({oppAtk, myAtk:B.myLockedAtk, mySupport: B.mySupportChoiceId==='__random__' ? 'random' : mySupportCard, oppSupport:B.oppSupportRevealed}); }
+      catch(e){ console.error('CPU learning failed:', e); }
+      if(cpuLearn) logData('cpu.observe', Object.assign({forecast:(App._lastAttackRec||{}).cpuForecast||null}, cpuLearn));
+    }
     const hpBefore = {me:B.myHp, opp:B.oppHp};
     const cell = computeCell(B.myActive, B.oppActive, B.myHp, B.oppHp, B.myLockedAtk, oppAtk, mySupportTags, oppSupportTags, 0, iAmTurnPlayer);
     // computeCell resolves the whole bout (support HP effects first, then the strikes in
@@ -345,14 +368,14 @@ const App = {
         B.phase = 'over'; B.matchWinner = won ? 'me' : 'opp';
         logEvent(`MATCH OVER — ${won ? 'you win' : 'the opponent wins'} ${B.myScore}–${B.oppScore} after ${B.round} round${B.round===1?'':'s'}.`);
         logData('match.end', {winner:B.matchWinner, score:{me:B.myScore, opp:B.oppScore}, rounds:B.round});
-        B.myLockedAtk=null; B.mySupportChoiceId=''; B.oppSupportRevealed=null;
+        B.myLockedAtk=null; B.mySupportChoiceId=''; B.oppSupportRevealed=null; B.oppHandAtSupport=null;
         renderAll();
         return;
       }
       B.round++;
     }
 
-    B.myLockedAtk=null; B.mySupportChoiceId=''; B.oppSupportRevealed=null;
+    B.myLockedAtk=null; B.mySupportChoiceId=''; B.oppSupportRevealed=null; B.oppHandAtSupport=null;
     endTurnAndAdvance();
   }
 };
