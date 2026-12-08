@@ -104,30 +104,37 @@ const App = {
   skipDigivolveStep(){ logData('dp.skip', {step:'digivolve', advice:App._lastDigivolveAdvice||null}); B.dpStep = 'speedDigivolve'; renderAll(); },
   skipSpeedDigivolveStep(){ logData('dp.skip', {step:'speedDigivolve', advice:App._lastDigivolveAdvice||null}); B.dpStep = 'done'; renderAll(); },
 
-  doOppSacrifice(){
-    const selectId = document.getElementById('oppSacSelect').value;
-    if(selectId){
-      const card = findInHand(B.oppHand, selectId);
-      if(card){
-        B.oppDpTotal = addDp(B.oppDpTotal, card.pp); B.oppDpCount++;
-        removeFromOppHand(card._uid||card.id);
-        logEvent(`Opponent sacrificed ${card.name} for +${card.pp||0} DP (total ${B.oppDpTotal}).`);
-        logData('dp.sacrifice', {who:'opp', card:{id:card.id, name:card.name}, gain:card.pp||0, dpTotal:B.oppDpTotal});
-      }
-      renderDpPhase(document.getElementById('phasePanel')); renderStatePanel(); renderHeader();
-      return;
-    }
-    const nameVal = document.getElementById('oppSacInput').value.trim();
-    const amountVal = parseInt(document.getElementById('oppSacAmount').value);
-    let gain = amountVal || 0;
-    let label = nameVal || 'a card';
-    if(nameVal){ const oc = findCardByName(nameVal); if(oc) gain = oc.pp||0; removeFromOppHand(oc ? oc.id : ''); }
-    if(gain>0 || nameVal){
-      B.oppDpTotal = addDp(B.oppDpTotal, gain); B.oppDpCount++;
-      logEvent(`Opponent sacrificed ${label} for +${gain} DP (total ${B.oppDpTotal}).`);
-      logData('dp.sacrifice', {who:'opp', card:{name:label}, gain, dpTotal:B.oppDpTotal});
+  // The opponent sacrificed a card from its tracked hand (tap it in the DP phase)
+  oppSacrificeHandCard(uid){
+    const card = findInHand(B.oppHand, uid);
+    if(card){
+      B.oppDpTotal = addDp(B.oppDpTotal, card.pp); B.oppDpCount++;
+      removeFromOppHand(card._uid||card.id);
+      logEvent(`Opponent sacrificed ${card.name} for +${card.pp||0} DP (total ${B.oppDpTotal}).`);
+      logData('dp.sacrifice', {who:'opp', card:{id:card.id, name:card.name}, gain:card.pp||0, dpTotal:B.oppDpTotal});
     }
     renderDpPhase(document.getElementById('phasePanel')); renderStatePanel(); renderHeader();
+  },
+  // ... or a card that was not in its tracked hand (picked in the card browser)
+  oppSacrificeOther(){
+    openCardPicker({ title:'Which card did the opponent sacrifice?', type:'digimon', onPick:card=>{
+      const gain = card.pp||0;
+      removeFromOppHand(card.id);
+      B.oppDpTotal = addDp(B.oppDpTotal, gain); B.oppDpCount++;
+      logEvent(`Opponent sacrificed ${card.name} for +${gain} DP (total ${B.oppDpTotal}).`);
+      logData('dp.sacrifice', {who:'opp', card:{id:card.id, name:card.name}, gain, dpTotal:B.oppDpTotal});
+      renderDpPhase(document.getElementById('phasePanel')); renderStatePanel(); renderHeader();
+    } });
+  },
+  oppDigivolveOther(){
+    openCardPicker({ title:'What did the opponent digivolve into?', type:'digimon', onPick:card=>{
+      B.oppActive = Object.assign({}, card); B.oppHp = card.hp;
+      removeFromOppHand(card.id);
+      B.oppDpTotal = 0; B.oppDpCount = 0;
+      logEvent(`Opponent digivolved to ${card.name} (DP counter spent, reset to 0).`);
+      logData('dp.digivolve', {who:'opp', via:'dp', to:cardBrief(card)});
+      renderAll();
+    } });
   },
 
   doOppDigivolve(cardId){
@@ -204,8 +211,8 @@ const App = {
     renderAttackPhase(document.getElementById('phasePanel'));
   },
 
-  lockMyAttack(){
-    B.myLockedAtk = document.getElementById('myAtkPick').value;
+  lockMyAttack(atk){
+    B.myLockedAtk = atk;
     { const rec = App._lastAttackRec || null, nm = {o:'Circle', t:'Triangle', x:'Cross'};
       logEvent(`You locked in ${nm[B.myLockedAtk]}${rec && rec.best!==B.myLockedAtk ? ' (solver suggested '+nm[rec.best]+')' : (rec ? ' (as the solver suggested)' : '')}.`);
       logData('attack.locked', {attack:B.myLockedAtk, recommended:rec?rec.best:null, followed:rec?rec.best===B.myLockedAtk:null, solver:rec}); }
@@ -217,23 +224,37 @@ const App = {
     renderAttackPhase(document.getElementById('phasePanel'));
   },
 
-  confirmOppSupportReveal(){
-    const selectId = document.getElementById('oppSupportRevealSelect') ? document.getElementById('oppSupportRevealSelect').value : '';
+  // What did the opponent play as support? sel: '' (nothing) | '__random__' (a random draw) | a hand uid | a card object (picked from the browser).
+  recordOppSupport(sel, timing){
     let card = null;
-    if(selectId==='__random__'){ card = {name:'(unknown/random card)', type:'unknown', note:'', effect:''}; }
-    else if(selectId) card = findInHand(B.oppHand, selectId) || null;
-    else if(App._pendingOppSupportCard) card = App._pendingOppSupportCard;
+    if(sel==='__random__'){ card = {name:'(unknown/random card)', type:'unknown', note:'', effect:''}; }
+    else if(sel && typeof sel==='object') card = sel;
+    else if(sel) card = findInHand(B.oppHand, sel) || null;
     B.oppSupportRevealed = card;
-    logData('attack.oppSupport', {timing:'before mine', card:card?{id:card.id, name:card.name, type:card.type}:null});
+    logData('attack.oppSupport', {timing, card:card?{id:card.id, name:card.name, type:card.type}:null});
     if(card){
-      logEvent(`Opponent's support: ${card.name}.`);
+      logEvent(timing==='before mine' ? `Opponent's support: ${card.name}.` : `Opponent's support (reacting to yours): ${card.name}.`);
       B.oppHandAtSupport = B.oppHand.slice();
-      if(selectId!=='__random__') removeFromOppHand(card._uid||card.id);
+      if(sel!=='__random__') removeFromOppHand(card._uid||card.id);
     }
-    App._pendingOppSupportCard = null;
+  },
+  confirmOppSupportReveal(sel){
+    App.recordOppSupport(sel, 'before mine');
     B.atkStep = 'myReactiveSupport';
     renderAttackPhase(document.getElementById('phasePanel'));
     renderStatePanel();
+  },
+  // opens the card browser for a support card that is not in their tracked hand
+  pickOtherOppSupport(which){
+    openCardPicker({ title:'Which card did the opponent play as support?', onPick:c=>{ App[which||'confirmOppSupportReveal'](c); } });
+  },
+  // the "random card" turned out to be ... (picked in the card browser, then the resolve screen redraws)
+  revealRandomCard(who){
+    openCardPicker({ title: who==='me' ? 'What was your random card?' : 'What was the opponent\'s random card?', onPick:card=>{
+      if(who==='me') App._myRandomRevealCard = card; else App._oppRandomRevealCard = card;
+      logData('random.revealed', {who, card:{id:card.id, name:card.name}});
+      renderAttackPhase(document.getElementById('phasePanel'));
+    } });
   },
 
   pickMySupport(id){
@@ -250,27 +271,15 @@ const App = {
     renderAttackPhase(document.getElementById('phasePanel'));
   },
 
-  confirmOppSupportInfo(){
-    const selectId = document.getElementById('oppSupportRevealSelect2') ? document.getElementById('oppSupportRevealSelect2').value : '';
-    let card = null;
-    if(selectId==='__random__'){ card = {name:'(unknown/random card)', type:'unknown', note:'', effect:''}; }
-    else if(selectId) card = findInHand(B.oppHand, selectId) || null;
-    else if(App._pendingOppSupportCard) card = App._pendingOppSupportCard;
-    B.oppSupportRevealed = card;
-    logData('attack.oppSupport', {timing:'after mine', card:card?{id:card.id, name:card.name, type:card.type}:null});
-    if(card){
-      logEvent(`Opponent's support (reacting to yours): ${card.name}.`);
-      B.oppHandAtSupport = B.oppHand.slice();
-      if(selectId!=='__random__') removeFromOppHand(card._uid||card.id);
-    }
-    App._pendingOppSupportCard = null;
+  confirmOppSupportInfo(sel){
+    App.recordOppSupport(sel, 'after mine');
     B.atkStep = 'resolve';
     renderAttackPhase(document.getElementById('phasePanel'));
     renderStatePanel();
   },
 
-  resolveTurn(){
-    let oppAtk = document.getElementById('oppAtkFinal').value;
+  resolveTurn(oppAtkPicked){
+    let oppAtk = oppAtkPicked;
     const oppAtkEntered = oppAtk;
     const iAmTurnPlayer = B.turnPlayer==='me';
 
