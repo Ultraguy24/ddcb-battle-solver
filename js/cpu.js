@@ -353,9 +353,11 @@ const CPU_ATK_IDX = {o:0, t:1, x:2};
 function cpuSituationFromBattle(extra){
   extra = extra || {};
   const four = h=> (h||[]).slice(0,4);
+  // The CPU decided with its FULL hand: once it has played a support card the app removes that card from the tracked hand,
+  // so prefer the snapshot taken just before (B.oppHandAtSupport).
   return Object.assign({
     selfActive:B.oppActive, oppActive:B.myActive, selfHp:B.oppHp, oppHp:B.myHp,
-    selfHand:four(B.oppHand), oppHand:four(B.myHand),
+    selfHand:four(B.oppHandAtSupport || B.oppHand), oppHand:four(B.myHand),
     selfPlayed:null, oppPlayed:null,
     selfIsTurn: B.turnPlayer!=='me',
     selfChoice:3, oppChoice:3,
@@ -558,4 +560,23 @@ function cpuObservePlacement(rawCard){
   belief.place = cpuBayes(belief.place, lik); if(cpuInformative(lik)) belief.nPlace++;
   if(cpuBeliefKey()) saveCpuBeliefs();
   return {slot, lik, after:belief.place.slice()};
+}
+
+// P(the CPU plays each card of its tracked hand / nothing / a random draw), averaged over its attack forecast.
+// Shown as a badge on the cards when you are asked "what did the opponent play?".
+function cpuSupportOdds(myAtk, myPlayed){
+  if(!cpuModelUsable()) return null;
+  const prior = cpuForecastNow(); if(!prior) return null;
+  const out = {byUid:new Map(), none:0, gamble:0};
+  ['o','t','x'].forEach(b=>{
+    if(!prior[b]) return;
+    const sit = cpuSituationFromBattle({selfChoice:CPU_ATK_IDX[b], oppChoice:CPU_ATK_IDX[myAtk], oppPlayed:myPlayed||null,
+                                        oppHand:(B.myHand||[]).filter(c=>c!==myPlayed).slice(0,4)});
+    cpuSupportForecast(sit, cpuSettingsNow()).forEach(d=>{
+      const w = prior[b]*d.p;
+      if(d.key==='none') out.none += w; else if(d.key==='gamble') out.gamble += w;
+      else { const k = d.card._uid||d.card.id; out.byUid.set(k, (out.byUid.get(k)||0) + w); }
+    });
+  });
+  return out;
 }
