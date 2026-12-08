@@ -40,34 +40,32 @@ function renderDeckEditor(){
     ${Object.entries(breakdown).map(([k,v])=>`<span class="score-badge" style="margin-left:6px">${k} <b>${v}</b></span>`).join('')}
     ${total>30 ? '<div class="warn-box">Over 30 cards — trim before using this deck in a match.</div>' : ''}
 
-    <label style="margin-top:14px">ADD A CARD (from your collection)</label>
-    <div class="search-box"><input id="deckAddInput" placeholder="Type a card name..." autocomplete="off"><div class="suggest-list" id="deckAddInput_list"></div></div>
+    <div class="pickline" style="margin-top:12px"><button class="pick-btn" onclick="openDeckPicker()"><img src="img/cardback.png" alt="">ADD CARDS FROM MY COLLECTION</button>
+      <span class="small-note">Tap a card to add a copy; keep tapping for more, then press DONE.</span></div>
 
-    <label style="margin-top:12px">BULK IMPORT (paste a 30-line deck list, or "Name xN" lines — replaces this deck)</label>
-    <textarea id="deckBulkInput" rows="6" placeholder="1. Tyrannomon&#10;2. Tyrannomon&#10;..."></textarea>
-    <button class="btn small secondary" style="margin-top:6px" onclick="App.importDeckBulk()">IMPORT AS THIS DECK</button>
+    ${entries.length ? `<div class="choices" style="margin-top:14px">${entries.map(({card,n})=>`
+      <div class="choice">
+        ${cardFace(card, {size:'sm', badge:'\u00D7'+n, badgePos:'tr', onclick:`App.adjustDeckCard('${card.id}',1)`})}
+        <div class="who-line" style="justify-content:center;gap:6px"><button class="btn small secondary" onclick="App.adjustDeckCard('${card.id}',-1)">\u2212</button><span class="small-note">own ${COLLECTION[card.id]||0}</span><button class="btn small secondary" onclick="App.adjustDeckCard('${card.id}',1)">+</button></div>
+      </div>`).join('')}</div>` : '<div class="small-note" style="margin:14px 0">This deck is empty. Add cards above, or generate one.</div>'}
+
+    <details style="margin-top:14px"><summary class="small-note" style="cursor:pointer">Import a whole deck from text (paste a 30-line list, or "Name xN" lines \u2014 replaces this deck)</summary>
+      <textarea id="deckBulkInput" rows="6" placeholder="1. Tyrannomon&#10;2. Tyrannomon&#10;..."></textarea>
+      <button class="btn small secondary" style="margin-top:6px" onclick="App.importDeckBulk()">IMPORT AS THIS DECK</button>
+    </details>
     <div id="deckImportResult" style="margin-top:8px"></div>
-
-    <div class="db-scroll" style="margin-top:12px">
-      <table class="db"><thead><tr><th>#</th><th>Name</th><th>Lvl</th><th>Specialty</th><th>In Deck</th><th>Owned</th><th></th></tr></thead>
-      <tbody>
-        ${entries.map(({card,n})=>`
-          <tr>
-            <td>${String(card.id).padStart(3,'0')}</td>
-            <td>${card.name}</td>
-            <td>${card.lvl||'—'}</td>
-            <td>${card.type==='option'?'—':`<span class="badge ${specClass(card.sp)}">${card.sp}</span>`}</td>
-            <td>${n}</td>
-            <td>${COLLECTION[card.id]||0}</td>
-            <td><button class="btn small secondary" onclick="App.adjustDeckCard('${card.id}',-1)">−</button>
-                <button class="btn small secondary" onclick="App.adjustDeckCard('${card.id}',1)">+</button></td>
-          </tr>
-        `).join('')}
-      </tbody></table>
-    </div>
   `;
-  wireSearchBox('deckAddInput', {}, (card)=>{
-    App.adjustDeckCard(card.id, 1);
+}
+
+// Tap-to-add from the visual picker; the deck editor behind it updates after every tap.
+function openDeckPicker(){
+  openCardPicker({
+    title:'Add cards to this deck', multi:true,
+    filter: c => (COLLECTION[c.id]||0) > 0,
+    emptyText:'No cards in your collection yet \u2014 import it in the Collection tab first.',
+    countFn: c => { const d = DECKS[activeDeckSlot], n = d ? (d.cards[c.id]||0) : 0; return `${n} in deck \u00B7 own ${COLLECTION[c.id]||0}`; },
+    dimFn: c => { const d = DECKS[activeDeckSlot], n = d ? (d.cards[c.id]||0) : 0; return n >= Math.min(COLLECTION[c.id]||0, MAX_DECK_COPIES); },
+    onPick: c => App.adjustDeckCard(c.id, 1)
   });
 }
 
