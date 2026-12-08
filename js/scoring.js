@@ -50,12 +50,12 @@ function outcomeOf(cells, st, ws){
 
 function maximin(grid){
   const atks=['o','t','x'], st = koStakes(), ws = atks.map(b=>OPP_ATTACK_WEIGHTS[b]);
-  let best=null, bestKey=-Infinity, bestO=null;
+  let best=null, bestKey=-Infinity, bestO=null; const rows = {};
   atks.forEach(a=>{
-    const o = outcomeOf(atks.map(b=>grid[a][b]), st, ws);
+    const o = outcomeOf(atks.map(b=>grid[a][b]), st, ws); rows[a] = o;
     if(o.key>bestKey){ bestKey = o.key; best = a; bestO = o; }
   });
-  return { best, bestVal:bestO.worst, bestMean:bestO.mean, bestKey, bestSwing:bestO.swing, bestKoMe:bestO.koMe, bestKoOpp:bestO.koOpp };
+  return { rows, best, bestVal:bestO.worst, bestMean:bestO.mean, bestKey, bestSwing:bestO.swing, bestKoMe:bestO.koMe, bestKoOpp:bestO.koOpp };
 }
 
 function rankSupportOptions(myCard, oppCard, myHp, oppHp, fixedA, hand, oppSupportTagsKnown, hiddenBuffer, iAmTurnPlayer){
