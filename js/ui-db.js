@@ -18,7 +18,7 @@ function renderDbTable(){
   });
   document.getElementById('dbBody').innerHTML = rows.map(c=>`
     <tr>
-      <td>${c.id}</td><td>${c.name}${c.isPartner?' '+partnerBadge(c):''}</td><td>${c.lvl}</td>
+      <td>${c.id}</td><td>${artThumb(c)}${c.name}${c.isPartner?' '+partnerBadge(c):''}</td><td>${c.lvl}</td>
       <td><span class="badge ${specClass(c.sp)}">${c.sp}</span></td>
       <td>${c.hp}</td><td>${c.dp}</td><td>${c.pp}</td>
       <td>${c.o}</td><td>${c.t}</td><td>${c.x}</td>
@@ -36,12 +36,14 @@ function renderDbTable(){
 // 3 = fast (blue arrow), 2 = normal (green), 1 = slow (red). Blank = not known yet: the solver then assumes
 // normal for a support effect and the game's fixed value for an X-button effect.
 function speedSelect(id, field, value, blankLabel){
-  const opts = [['', blankLabel], [3,'3 fast (blue)'], [2,'2 normal (green)'], [1,'1 slow (red)']];
-  return `<select class="speed-sel" data-speed-id="${id}" data-speed-field="${field}">` +
-    opts.map(([v,l])=>`<option value="${v}" ${(value==null?'':value)===v?'selected':''}>${l}</option>`).join('') + '</select>';
+  const btn = v=> `<button class="spd-btn${value===v?' on':''}" data-speed-id="${id}" data-speed-field="${field}" data-v="${v}" title="${SPEED_NAME[v]}${value===v?' \u2014 click again to clear':''}">${speedArrow(v)}</button>`;
+  return `<span class="spd-set" title="${value==null ? 'Not recorded yet (' + blankLabel + ')' : SPEED_NAME[value]}">${btn(3)}${btn(2)}${btn(1)}</span>`;
 }
 function wireSpeedSelects(){
-  document.querySelectorAll('.speed-sel').forEach(sel=>sel.addEventListener('change', ()=>setCardSpeed(sel.dataset.speedId, sel.dataset.speedField, sel.value)));
+  document.querySelectorAll('.spd-btn').forEach(b=>b.addEventListener('click', ()=>{
+    const cur = b.classList.contains('on');
+    setCardSpeed(b.dataset.speedId, b.dataset.speedField, cur ? '' : b.dataset.v);
+  }));
 }
 async function setCardSpeed(id, field, raw){
   const v = raw==='' ? null : parseInt(raw);
@@ -53,6 +55,7 @@ async function setCardSpeed(id, field, raw){
     if(i>=0){ customCards[i][field] = v; await saveCustomCards(); }
   }
   rebuildAllCards();
+  renderDbTable(); renderOptionTable();
 }
 // {id: {speed, xspeed}} for every card that has a speed entered -- what tools/apply-speeds.js merges into cards.json
 function exportSpeeds(){
@@ -146,6 +149,6 @@ function renderOptionTable(){
   document.getElementById('optCount').textContent = optRows.length;
   const q = document.getElementById('optSearch').value.toLowerCase();
   const rows = optRows.filter(o=>o.name.toLowerCase().includes(q));
-  document.getElementById('optBody').innerHTML = rows.map(o=>`<tr><td style="width:180px"><b>${o.name}</b></td><td>${o.effect}</td><td style="width:150px">${speedSelect(o.id, 'speed', o.speed, 'normal?')}</td></tr>`).join('');
+  document.getElementById('optBody').innerHTML = rows.map(o=>`<tr><td style="width:200px">${artThumb(o)}<b>${o.name}</b></td><td>${o.effect}</td><td style="width:150px">${speedSelect(o.id, 'speed', o.speed, 'normal?')}</td></tr>`).join('');
   wireSpeedSelects();
 }
